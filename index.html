@@ -254,6 +254,40 @@
     transition:transform .32s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
   }
 
+  /* ---------- mannequin près du miroir ---------- */
+  .mannequin{
+    position:absolute;top:0;left:0;z-index:10;
+    margin:0;padding:0;border:0;background:none;
+    transform:translateX(-50%);
+    transform-origin:50% 100%;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:opacity .4s ease, filter .4s ease;
+  }
+  .mannequin img{
+    width:100%;height:100%;display:block;
+    pointer-events:none;-webkit-user-drag:none;
+    filter:drop-shadow(0 9px 10px rgba(49,33,18,.22));
+    transition:transform .35s ease, filter .35s ease;
+  }
+  .mannequin::after{
+    content:"";position:absolute;left:50%;bottom:-2%;z-index:-1;
+    width:68%;height:5%;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(40,28,16,.32), rgba(40,28,16,0) 70%);
+    pointer-events:none;
+  }
+  .mannequin:hover img,
+  .mannequin:focus-visible img{
+    transform:translateY(-2px) scale(1.015);
+    filter:drop-shadow(0 15px 16px rgba(49,33,18,.28));
+  }
+  .mannequin:hover .cue,
+  .mannequin:focus-visible .cue{opacity:1;transform:translate(-50%,0)}
+  .mannequin:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:12px}
+  .garments.has-active .mannequin{opacity:.26;filter:saturate(.7)}
+  .garments.has-active .mannequin .cue{display:none}
+  .shop.zooming .mannequin .cue{opacity:0 !important}
+
   .scene-caption{
     position:absolute;
     left:clamp(16px,3.4vw,48px);
@@ -656,7 +690,12 @@
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
       <img class="shop-bg" id="shopBg" src="assets/boutique-perspective.webp" alt="Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond." draggable="false">
-      <div class="garments" id="items"></div>
+      <div class="garments" id="items">
+        <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin portant la robe fleurie — 135 €. Voir la fiche.">
+          <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
+          <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
+        </button>
+      </div>
     </div>
     <div class="scene-caption" id="caption">
       <div class="cap-left">
@@ -667,7 +706,7 @@
         <p class="lede">Attrapez une pièce du portant — à la souris ou du doigt — et tirez-la : elle vient à vous, comme dans la vraie vie.</p>
         <ul class="hints">
           <li><span aria-hidden="true">✋</span> Touchez une pièce</li>
-          <li class="pan-hint"><span aria-hidden="true">↔</span> Glissez pour regarder</li>
+          <li class="pan-hint"><span aria-hidden="true">↔</span> Glissez vers le mannequin</li>
           <li><span aria-hidden="true">↗</span> Tirez-la vers vous</li>
         </ul>
         <p class="fine">Prototype jetable · pièces, prix et photos fictifs</p>
@@ -821,11 +860,20 @@
     railX2: 0.392, railY2: 0.4618
   };
   var PULL_DISTANCE = 170;
+  /* Mannequin de la boutique : il porte une pièce du portant (la robe fleurie). */
+  var MANNEQUIN = {
+    garment: 'robe-fleurie',
+    x: 0.43,
+    floor: 0.664,
+    h: 0.29
+  };
 
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
   var itemsEl = document.getElementById('items');
+  var mannequinEl = document.getElementById('mannequin');
+  var mannequinImg = document.getElementById('mannequinImg');
   var sheet = document.getElementById('sheet');
   var modal = document.getElementById('cabineModal');
   var toast = document.getElementById('toast');
@@ -989,6 +1037,7 @@
 
   function placeItems() {
     if (!view.vw) return;
+    placeMannequin();
     for (var id in items) {
       var it = items[id], g = it.g, el = it.el;
       var cx = view.ox + g.x * view.dw;
@@ -1021,6 +1070,25 @@
     }
     if (pulledId) placePieceTools();
   }
+
+  function placeMannequin() {
+    if (!view.vw) return;
+    var aspect = (mannequinImg.naturalWidth && mannequinImg.naturalHeight)
+      ? mannequinImg.naturalWidth / mannequinImg.naturalHeight
+      : 0.356;
+    var mh = MANNEQUIN.h * view.dh;
+    var mw = mh * aspect;
+    mannequinEl.style.left = (view.ox + MANNEQUIN.x * view.dw).toFixed(1) + 'px';
+    mannequinEl.style.top = (view.oy + (MANNEQUIN.floor - MANNEQUIN.h) * view.dh).toFixed(1) + 'px';
+    mannequinEl.style.width = mw.toFixed(1) + 'px';
+    mannequinEl.style.height = mh.toFixed(1) + 'px';
+  }
+
+  mannequinImg.addEventListener('load', placeMannequin);
+  mannequinEl.addEventListener('click', function () {
+    openGarment(MANNEQUIN.garment);
+    openSheet();
+  });
 
   function layout(requestedOx) { computeView(requestedOx); }
 
@@ -1180,6 +1248,7 @@
 
   function openSheet() {
     if (!pulledId) return;
+    toast.classList.remove('show');
     sheet.classList.add('open');
     sheet.setAttribute('aria-hidden', 'false');
     if (sheet.scrollTop) sheet.scrollTop = 0;
