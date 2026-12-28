@@ -202,11 +202,11 @@
     filter:drop-shadow(0 16px 16px rgba(49,33,18,.25));
   }
   .garment:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:10px}
-  .garment.dragging{transition:none;z-index:70;cursor:grabbing}
+  .garment.dragging{transition:none;z-index:70 !important;cursor:grabbing}
   .garment.swiping{transition:none;cursor:grabbing}
   .garment.dragging img,
   .garment.is-out img{filter:drop-shadow(0 28px 32px rgba(49,33,18,.35));transform:none}
-  .garment.is-out{--p:1;z-index:70}
+  .garment.is-out{--p:1;z-index:70 !important}
   .garment.is-out:hover img{transform:none}
   .garment.is-out .cue,
   .garment.dragging .cue{opacity:0}
@@ -223,6 +223,19 @@
     white-space:nowrap;z-index:2;
   }
   .garment:hover .cue{opacity:1;transform:translate(-50%,0)}
+  .garments:not(.has-active) .garment:not(.is-out):not(.dragging).is-hover{
+    --hp:.75;
+    transform:
+      translate(-50%, 0)
+      translateX(calc(var(--dx, 0px) * var(--hp) * .35))
+      translateY(calc(var(--dy, 0px) * var(--hp)))
+      scale(calc(1 + (var(--sc, 1) - 1) * var(--hp)));
+    z-index:50 !important;
+    transition:transform .45s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
+  }
+  .garments:not(.has-active) .garment.is-hover img{
+    filter:drop-shadow(0 26px 26px rgba(49,33,18,.3));
+  }
 
   .scene-caption{
     position:absolute;
@@ -481,6 +494,28 @@
   .flip-btn[disabled]{opacity:.35;cursor:default}
   .flip-btn[disabled]:hover{border-color:var(--line);background:none}
 
+  /* ---------- boutons à droite de la pièce tirée ---------- */
+  .piece-tools{
+    position:absolute;z-index:58;
+    display:none;flex-direction:column;gap:10px;
+    pointer-events:none;
+  }
+  .shop.has-active .piece-tools{display:flex}
+  .shop.zooming .piece-tools{display:none}
+  .piece-tool{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:10px 15px;
+    border-radius:999px;border:1px solid var(--line);
+    background:rgba(251,247,240,.93);color:var(--ink);
+    font-size:12.5px;font-weight:500;cursor:pointer;
+    box-shadow:0 10px 24px rgba(30,20,10,.15);
+    backdrop-filter:blur(10px);
+    pointer-events:auto;white-space:nowrap;
+    transition:background .2s, transform .2s;
+  }
+  .piece-tool:hover{background:#fff;transform:translateX(-2px)}
+  .piece-tool svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed;left:50%;bottom:26px;z-index:95;
@@ -546,6 +581,9 @@
     .zoom-text-btn{font-size:11.5px;padding:7px 8px}
     .zoom-caption{font-size:11.5px}
     body.zooming .sheet{transform:translateY(110%);pointer-events:none}
+    .piece-tools{top:130px !important;left:auto !important;right:12px;gap:8px}
+    .piece-tool{padding:8px 12px;font-size:11.5px;gap:7px}
+    .piece-tool svg{width:14px;height:14px}
     .sheet{
       top:auto;bottom:0;left:0;right:0;
       width:100%;height:auto;max-height:86dvh;
@@ -626,6 +664,16 @@
         <button class="zoom-text-btn" id="zoomReset" type="button">Recentrer</button>
         <button class="zoom-text-btn" id="zoomClose" type="button">Fermer</button>
       </div>
+    </div>
+    <div class="piece-tools" id="pieceTools" aria-hidden="true">
+      <button class="piece-tool" id="toolZoom" type="button" aria-label="Zoomer sur la pièce">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
+        Zoom
+      </button>
+      <button class="piece-tool" id="toolFabric" type="button" aria-label="Voir la matière et zoomer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v16M12 4v16M16 4v16M4 8h16M4 12h16M4 16h16"/></svg>
+        Matière
+      </button>
     </div>
   </section>
 
@@ -760,6 +808,9 @@
   var swapPrev = document.getElementById('swapPrev');
   var swapNext = document.getElementById('swapNext');
   var zoomBtn = document.getElementById('zoomBtn');
+  var pieceTools = document.getElementById('pieceTools');
+  var toolZoom = document.getElementById('toolZoom');
+  var toolFabric = document.getElementById('toolFabric');
   var zoomCatcher = document.getElementById('zoomCatcher');
   var zoomHud = document.getElementById('zoomHud');
   var zoomCaption = document.getElementById('zoomCaption');
@@ -823,6 +874,10 @@
     img.alt = g.name;
     img.draggable = false;
     img.addEventListener('load', function () { placeItems(); });
+    art.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'mouse' && !itemsEl.classList.contains('has-active')) art.classList.add('is-hover');
+    });
+    art.addEventListener('pointerleave', function () { art.classList.remove('is-hover'); });
     front.appendChild(img);
     var back = document.createElement('div');
     back.className = 'face back';
@@ -944,9 +999,35 @@
       el.style.setProperty('--sc', scale.toFixed(3));
       it.hero = { cx: heroCx, top: heroTop, height: heroH, aspectFront: aspectFront, aspectBack: aspectBack };
     }
+    if (pulledId) placePieceTools();
   }
 
   function layout(requestedOx) { computeView(requestedOx); }
+
+  function placePieceTools() {
+    if (!pulledId || !items[pulledId]) return;
+    var hero = items[pulledId].hero;
+    if (!hero) return;
+    if (view.vw < 760) {
+      pieceTools.style.left = '';
+      pieceTools.style.top = '';
+      return;
+    }
+    var sheetW = Math.min(420, view.vw * 0.94);
+    var availW = view.vw - sheetW;
+    var it = items[pulledId];
+    var fabric = it.el.classList.contains('fabric');
+    var aspect = fabric ? 1 : (it.el.classList.contains('flipped') ? hero.aspectBack : hero.aspectFront);
+    var w = hero.height * aspect;
+    var toolsW = pieceTools.offsetWidth || 96;
+    var x = hero.cx + w / 2 + 16;
+    x = Math.min(x, availW - toolsW - 14);
+    x = Math.max(x, 14);
+    var y = hero.top + hero.height * 0.34;
+    y = Math.max(86, Math.min(y, view.vh - 140));
+    pieceTools.style.left = x.toFixed(1) + 'px';
+    pieceTools.style.top = y.toFixed(1) + 'px';
+  }
 
   /* ---------- panneau de la pièce tirée ---------- */
   function fillSheet(g) {
@@ -976,7 +1057,7 @@
   function resetFlips() {
     for (var id in items) {
       var el = items[id].el;
-      el.classList.remove('flipped', 'fabric', 'zooming', 'zpanning');
+      el.classList.remove('flipped', 'fabric', 'zooming', 'zpanning', 'is-hover');
       el.style.removeProperty('--sx');
       el.style.removeProperty('--srot');
       el.style.removeProperty('--zm');
@@ -1006,6 +1087,7 @@
     items[pulledId].el.classList.toggle('flipped');
     updateFlipBtn();
     if (zoom.open) setZoom(zoom.scale, zoom.tx, zoom.ty);
+    placePieceTools();
   }
 
   function swapGarment(dir) {
@@ -1081,16 +1163,20 @@
 
   function zoomBy(factor) { setZoom(zoom.scale * factor, zoom.tx, zoom.ty); }
 
-  function openZoom() {
+  function openZoom(mode) {
     if (!pulledId || !items[pulledId]) return;
     if (zoom.open) { closeZoom(); return; }
+    var fabric = mode === 'fabric';
     zoom.open = true;
-    zoom.mode = 'piece';
+    zoom.mode = fabric ? 'fabric' : 'piece';
     zoomStored = null;
     shop.classList.add('zooming');
     document.body.classList.add('zooming');
     zoomHud.setAttribute('aria-hidden', 'false');
-    items[pulledId].el.classList.add('zooming');
+    var el = items[pulledId].el;
+    el.classList.add('zooming');
+    if (fabric) el.classList.add('fabric');
+    else el.classList.remove('fabric');
     resetParallax();
     updateFlipBtn();
     setZoom(view.vw < 760 ? 1.45 : 1.6, 0, 0);
@@ -1122,6 +1208,7 @@
     zoomCatcher.classList.remove('panning');
     applyZoom();
     updateFlipBtn();
+    placePieceTools();
   }
 
   function toggleZoomFabric() {
@@ -1142,7 +1229,9 @@
     updateFlipBtn();
   }
 
-  zoomBtn.addEventListener('click', openZoom);
+  zoomBtn.addEventListener('click', function () { openZoom('piece'); });
+  toolZoom.addEventListener('click', function () { openZoom('piece'); });
+  toolFabric.addEventListener('click', function () { openZoom('fabric'); });
   zoomClose.addEventListener('click', closeZoom);
   zoomIn.addEventListener('click', function () { zoomBy(1.35); });
   zoomOut.addEventListener('click', function () { zoomBy(1 / 1.35); });
@@ -1237,6 +1326,7 @@
     sheet.classList.add('open');
     sheet.setAttribute('aria-hidden', 'false');
     updateFlipBtn();
+    placePieceTools();
     if (sheet.scrollTop) sheet.scrollTop = 0;
     if (!hintShown) {
       hintShown = true;
@@ -1274,6 +1364,7 @@
     };
     try { art.setPointerCapture(e.pointerId); } catch (err) {}
     art.classList.add(wasOut ? 'swiping' : 'dragging');
+    art.classList.remove('is-hover');
     resetParallax();
     if (e.cancelable) e.preventDefault();
   });
