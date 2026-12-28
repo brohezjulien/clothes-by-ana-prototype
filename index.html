@@ -547,43 +547,43 @@
       img: 'assets/robe-fleurie.webp', sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Une robe midi à fleurs, volants discrets et taille élastiquée. Douce, légère, à porter dès les beaux jours.',
       note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »',
-      x: 0.188, h: 0.355
+      x: 0.075, h: 0.330
     },
     {
       id: 'blouse-blanche', name: 'Blouse blanche', price: '85 €', color: 'Blanc cassé',
       img: 'assets/blouse-blanche.webp', sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
       note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »',
-      x: 0.243, h: 0.275
+      x: 0.135, h: 0.250
     },
     {
       id: 'cardigan-maille', name: 'Cardigan en maille', price: '125 €', color: 'Écru',
       img: 'assets/cardigan-maille.webp', sizes: ['S', 'M', 'L'],
       desc: 'Grosse maille torsadée, boutons bois, coupe droite. Le compagnon des matins frais.',
       note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »',
-      x: 0.300, h: 0.245
+      x: 0.215, h: 0.210
     },
     {
       id: 'pantalon-fluide', name: 'Pantalon fluide', price: '110 €', color: 'Beige sable',
       img: 'assets/pantalon-fluide.webp', sizes: ['34', '36', '38', '40'],
       desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
       note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »',
-      x: 0.355, h: 0.225
+      x: 0.295, h: 0.190
     },
     {
       id: 'jupe-plissee', name: 'Jupe plissée', price: '95 €', color: 'Caramel',
       img: 'assets/jupe-plissee.webp', sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Satin plissé, taille élastiquée et tombé midi. Elle fait bouger une tenue très simple.',
       note: 'Ana : « Le caramel, cette année on en met partout. »',
-      x: 0.435, h: 0.180
+      x: 0.355, h: 0.160
     }
   ];
 
   /* Repères mesurés sur l'illustration (image 2496 × 1664). */
   var IMG = {
     w: 2496, h: 1664,
-    railX1: 0.1261, railY1: 0.2931,
-    railX2: 0.5147, railY2: 0.4254
+    railX1: 0.0, railY1: 0.3167,
+    railX2: 0.392, railY2: 0.4618
   };
   var PULL_DISTANCE = 170;
 
@@ -689,7 +689,7 @@
     if (dw > vw + 1) {
       var minOx = vw - dw;
       if (typeof requestedOx === 'number') ox = clamp(requestedOx, minOx, 0);
-      else ox = clamp(vw * 0.5 - 0.285 * dw, minOx, 0);
+      else ox = clamp(vw * 0.5 - 0.22 * dw, minOx, 0);
     } else {
       ox = (vw - dw) / 2;
     }
