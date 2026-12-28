@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clothes by Ana — Le portant (prototype)</title>
-<meta name="description" content="Prototype jetable : un portant de vêtements que l'on fait glisser et dont on tire les pièces vers soi.">
+<title>Clothes by Ana — La boutique (prototype)</title>
+<meta name="description" content="Prototype jetable : une boutique en perspective dans laquelle on tire les vêtements vers soi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -28,12 +28,12 @@
     font-family:var(--sans);
     font-size:16px;
     line-height:1.5;
-    background:
-      radial-gradient(1100px 620px at 50% -8%, #fbf6ee 0%, rgba(251,246,238,0) 62%),
-      var(--paper);
+    background:var(--paper);
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
+  body:not(.simple){overflow:hidden; height:100dvh}
+  body.simple{overflow-y:auto}
   body.locked{overflow:hidden}
   button{font:inherit;color:inherit}
   img{display:block}
@@ -48,17 +48,15 @@
 
   /* ---------- header ---------- */
   .top{
+    position:fixed;top:0;left:0;right:0;z-index:50;
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:16px;
     padding:20px clamp(18px,4vw,44px);
     border-bottom:1px solid var(--line);
-    background:rgba(245,239,229,.72);
-    backdrop-filter:blur(10px);
-    position:sticky;
-    top:0;
-    z-index:40;
+    background:rgba(245,239,229,.8);
+    backdrop-filter:blur(12px);
   }
   .mark{
     font-family:var(--serif);
@@ -99,7 +97,6 @@
   }
   .pill:hover{background:var(--ink);color:var(--paper)}
   .pill-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
-  .pill:hover .pill-dot{background:var(--accent)}
   .cart{
     position:relative;display:grid;place-items:center;
     width:40px;height:40px;border-radius:50%;
@@ -117,183 +114,167 @@
   .cart.bump{animation:bump .45s ease}
   @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 
-  /* ---------- intro ---------- */
-  .intro{
-    padding:clamp(24px,3.2vw,44px) clamp(18px,4vw,44px) 4px;
-    max-width:1180px;
-  }
-  .intro h1{
-    margin:12px 0 0;
-    font-family:var(--serif);
-    font-weight:500;
-    font-size:clamp(36px,5.3vw,70px);
-    line-height:.98;
-    letter-spacing:-.02em;
-    text-wrap:balance;
-  }
-  .lede{
-    margin:16px 0 0;
-    max-width:62ch;
-    color:var(--muted);
-    font-size:clamp(15px,1.15vw,17px);
-    line-height:1.55;
-  }
-  .hints{
-    display:flex;flex-wrap:wrap;gap:10px;
-    list-style:none;margin:18px 0 0;padding:0;
-  }
-  .hints li{
-    display:inline-flex;align-items:center;gap:9px;
-    font-size:12.5px;color:var(--muted);
-    border:1px solid var(--line);border-radius:999px;
-    padding:7px 14px 7px 10px;background:rgba(251,247,240,.6);
-  }
-  .hints li span{
-    display:grid;place-items:center;
-    width:22px;height:22px;border-radius:50%;
-    background:var(--paper-2);color:var(--ink);font-size:13px;
-  }
-
-  /* ---------- le portant ---------- */
-  .rail-section{position:relative;margin-top:6px}
-  .rack-shell{position:relative}
-  .rack{
-    overflow-x:auto;overflow-y:visible;
-    cursor:grab;
-    scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
-    padding:0 0 18px;
-  }
-  .rack::-webkit-scrollbar{display:none}
-  .rack.grabbing{cursor:grabbing}
-  .items{
+  /* ---------- la boutique en perspective ---------- */
+  .shop{
     position:relative;
-    display:flex;
-    align-items:flex-start;
-    gap:26px;
-    min-width:max-content;
-    padding:78px clamp(24px,6vw,80px) 12px;
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    background:#e8dfd0;
+    cursor:default;
+    touch-action:none;
     user-select:none;
     -webkit-user-select:none;
   }
-  .rail{
-    position:absolute;
-    left:0;right:0;top:72px;
-    height:7px;
-    border-radius:999px;
-    background:linear-gradient(180deg,#d2bc9c 0%,#b19672 52%,#8f7454 100%);
-    box-shadow:0 2px 4px rgba(70,50,30,.28), inset 0 1px 0 rgba(255,255,255,.4);
-  }
-  .rail::before,.rail::after{
-    content:"";position:absolute;top:50%;width:12px;height:12px;
-    transform:translateY(-50%);border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#d2bc9c,#8f7454);
-    box-shadow:0 1px 2px rgba(70,50,30,.3);
-  }
-  .rail::before{left:-4px}
-  .rail::after{right:-4px}
-
-  .garment{
-    --p:0;
-    position:relative;
-    flex:0 0 290px;
-    width:290px;
-    display:flex;flex-direction:column;align-items:center;
-    cursor:grab;
-    touch-action:pan-x;
-    outline:none;
-    transform:translateY(calc(-104px * var(--p))) scale(calc(1 + .24 * var(--p))) rotate(calc(-1.6deg * var(--p)));
-    transform-origin:50% 0%;
-    transition:transform .55s cubic-bezier(.2,.9,.25,1.12), opacity .35s ease, filter .4s ease;
-    z-index:1;
+  .shop.panning{cursor:grabbing}
+  .shop.can-pan{cursor:grab}
+  .world{
+    position:absolute;inset:0;
+    transform:scale(1.012);
+    transition:transform .55s cubic-bezier(.2,.8,.3,1);
     will-change:transform;
   }
-  .garment:focus-visible .label{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px}
-  .garment.grabbing{cursor:grabbing}
-  .garment.pulling,.garment.grabbing{transition:none;z-index:30}
-  .garment.is-out{--p:.78;z-index:28}
-  .garment.is-out .label{opacity:0}
-  .garment.is-out .cue{opacity:0}
-  .items.pulling .garment:not(.pulling):not(.grabbing):not(.is-out){
-    opacity:.46;
-    transform:translateY(9px) scale(.985);
-  }
-
-  .look{
-    height:500px;
-    display:flex;align-items:flex-start;justify-content:center;
+  .shop-bg{
+    position:absolute;left:0;top:0;
+    max-width:none;
     pointer-events:none;
+    transition:filter .6s ease;
+    -webkit-user-drag:none;
   }
-  .look img{
-    max-height:500px;
-    max-width:290px;
-    width:auto;height:auto;
-    margin-top:-10px;
-    filter:drop-shadow(0 12px 14px rgba(49,33,18,.16));
-    transition:filter .45s ease, transform .45s ease;
+  .shop.has-active .shop-bg{filter:brightness(.84) saturate(.9)}
+  .garments{position:absolute;inset:0}
+  .garment{
+    --p:0;
+    position:absolute;
+    top:0;left:0;
+    height:100px;
+    cursor:grab;
+    transform-origin:50% 0%;
+    transform:
+      translate(-50%, 0)
+      translate(calc(var(--dx, 0px) * var(--p)), calc(var(--dy, 0px) * var(--p)))
+      scale(calc(1 + (var(--sc, 1) - 1) * var(--p)));
+    transition:transform .7s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
+    will-change:transform;
+    touch-action:none;
+    outline:none;
+  }
+  .garment img{
+    height:100%;
+    width:auto;
+    max-width:none;
     pointer-events:none;
+    filter:drop-shadow(0 10px 12px rgba(49,33,18,.2));
+    transition:filter .4s ease, transform .45s ease;
+    -webkit-user-drag:none;
   }
-  .garment:hover .look img{
-    transform:translateY(-5px) rotate(.5deg);
-    filter:drop-shadow(0 18px 18px rgba(49,33,18,.2));
+  .garment:hover img{
+    transform:translateY(-3px) rotate(.35deg);
+    filter:drop-shadow(0 16px 16px rgba(49,33,18,.25));
   }
-  .garment.pulling .look img,
-  .garment.grabbing .look img,
-  .garment.is-out .look img{
-    transform:none;
-    filter:drop-shadow(0 calc(16px + 20px * var(--p)) calc(16px + 18px * var(--p)) rgba(49,33,18, calc(.18 + .12 * var(--p))));
-  }
-  .label{
-    display:flex;align-items:baseline;gap:10px;
-    margin-top:16px;
-    font-size:13.5px;
-    color:var(--muted);
-    transition:opacity .3s ease;
-    white-space:nowrap;
-  }
-  .label .name{color:var(--ink);font-weight:500}
+  .garment:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:10px}
+  .garment.dragging{transition:none;z-index:70;cursor:grabbing}
+  .garment.dragging img,
+  .garment.is-out img{filter:drop-shadow(0 28px 32px rgba(49,33,18,.35));transform:none}
+  .garment.is-out{--p:1;z-index:70}
+  .garment.is-out:hover img{transform:none}
+  .garment.is-out .cue,
+  .garment.dragging .cue{opacity:0}
+  .garments.has-active .garment:not(.is-out):not(.dragging){opacity:.26;filter:saturate(.7);pointer-events:auto}
+  .garments.has-active .garment:not(.is-out) .cue{display:none}
   .cue{
-    position:absolute;top:38%;left:50%;
+    position:absolute;left:50%;top:34%;
     transform:translate(-50%,4px);
-    background:var(--ink);color:var(--paper);
-    font-size:11px;font-weight:500;letter-spacing:.04em;
+    background:rgba(32,27,22,.9);color:var(--paper);
+    font-size:11px;font-weight:500;letter-spacing:.02em;
     padding:7px 12px;border-radius:999px;
     opacity:0;pointer-events:none;
     transition:opacity .25s ease, transform .25s ease;
-    white-space:nowrap;
-    z-index:2;
+    white-space:nowrap;z-index:2;
   }
-  .garment:hover .cue{opacity:.92;transform:translate(-50%,0)}
+  .garment:hover .cue{opacity:1;transform:translate(-50%,0)}
 
-  .rail-arrow{
-    position:absolute;top:44%;z-index:35;
-    width:44px;height:44px;border-radius:50%;
-    border:1px solid var(--line);
-    background:rgba(251,247,240,.92);
-    cursor:pointer;
-    display:grid;place-items:center;
-    font-size:17px;color:var(--ink);
-    box-shadow:0 6px 16px rgba(50,35,20,.12);
-    transition:transform .2s, background .2s;
+  .scene-caption{
+    position:absolute;
+    left:clamp(16px,3.4vw,48px);
+    bottom:clamp(14px,2.6vh,28px);
+    z-index:45;
+    width:min(680px, calc(100% - 32px));
+    padding:16px 22px;
+    border-radius:18px;
+    border:1px solid rgba(32,27,22,.08);
+    background:rgba(250,245,236,.87);
+    backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(30,20,10,.18);
+    display:flex;
+    align-items:center;
+    gap:22px;
+    transition:opacity .4s ease, transform .4s ease;
   }
-  .rail-arrow:hover{background:#fff;transform:translateY(-50%) scale(1.05)}
-  .rail-arrow:active{transform:translateY(-50%) scale(.96)}
-  .rail-arrow.prev{left:clamp(8px,2vw,22px);transform:translateY(-50%)}
-  .rail-arrow.next{right:clamp(8px,2vw,22px);transform:translateY(-50%)}
-  .rail-arrow.prev:hover{transform:translateY(-50%) scale(1.05)}
-  .rail-arrow.next:hover{transform:translateY(-50%) scale(1.05)}
-
-  .rack-note{
-    margin:2px 0 0;
-    text-align:center;
+  .shop.has-active .scene-caption{opacity:0;transform:translateY(10px);pointer-events:none}
+  .cap-left{flex:0 1 46%;min-width:0}
+  .cap-right{flex:1 1 54%;min-width:0}
+  .scene-caption h1{
+    margin:6px 0 0;
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(24px,2.2vw,32px);
+    line-height:1.02;
+    letter-spacing:-.018em;
+  }
+  .scene-caption .lede{
+    margin:0;
+    color:#4a4036;
     font-size:12.5px;
-    color:var(--muted);
-    letter-spacing:.01em;
+    line-height:1.5;
+  }
+  .hints{
+    display:flex;flex-wrap:wrap;gap:8px;
+    list-style:none;margin:8px 0 0;padding:0;
+  }
+  .hints li{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;
+    padding:6px 11px 6px 8px;background:rgba(251,247,240,.65);
+  }
+  .hints li span{
+    display:grid;place-items:center;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--paper-2);color:var(--ink);font-size:12px;
+  }
+  .hints .pan-hint{display:none !important}
+  .shop.can-pan .hints .pan-hint{display:inline-flex !important}
+  .scene-caption .fine{
+    margin:7px 0 0;
+    font-size:10.5px;
+    letter-spacing:.02em;
+    color:#8a7d6f;
   }
 
   /* ---------- vue liste ---------- */
-  .grid-view{display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:30px 22px;padding:34px clamp(18px,4vw,44px) 20px}
-  body.simple .rail-section{display:none}
+  .grid-view{
+    display:none;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:30px 22px;
+    padding:112px clamp(18px,4vw,44px) 46px;
+  }
+  .grid-intro{
+    grid-column:1/-1;
+    margin:0 0 2px;
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(30px,3vw,42px);
+    letter-spacing:-.015em;
+  }
+  .grid-note{
+    grid-column:1/-1;
+    margin:0;
+    color:var(--muted);
+    font-size:12px;
+  }
+  body.simple .shop{display:none}
   body.simple .grid-view{display:grid}
   .grid-card{display:flex;flex-direction:column;gap:12px}
   .grid-look{
@@ -423,30 +404,24 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- footer ---------- */
-  .foot{
-    display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
-    padding:26px clamp(18px,4vw,44px) 34px;
-    margin-top:8px;
-    border-top:1px solid var(--line);
-    color:var(--muted);font-size:12px;
-  }
-
   /* ---------- mobile ---------- */
   @media (max-width:760px){
     .proto,.ghost{display:none}
     .top{padding:14px 16px}
     .pill{padding:8px 13px;font-size:12px}
-    .intro{padding-top:30px}
-    .intro h1{font-size:clamp(38px,12vw,58px)}
-    .items{padding:80px 22px 10px;gap:14px}
-    .rail{top:74px}
-    .garment{flex-basis:230px;width:230px}
-    .look{height:390px}
-    .look img{max-height:390px;max-width:230px}
-    .label{font-size:12.5px;margin-top:12px}
-    .rail-arrow{display:none}
-    .rail-section{margin-top:2px}
+    .scene-caption{
+      left:12px;right:12px;bottom:12px;
+      width:auto;
+      max-width:none;
+      display:block;
+      padding:16px 18px 14px;
+      border-radius:18px;
+    }
+    .scene-caption h1{font-size:clamp(27px,8.4vw,36px)}
+    .scene-caption .lede{font-size:13px;margin-top:9px}
+    .hints{margin-top:11px;gap:6px}
+    .hints li{font-size:10.5px;padding:5px 10px 5px 7px}
+    .scene-caption .fine{display:none}
     .sheet{
       top:auto;bottom:0;left:0;right:0;
       width:100%;height:auto;max-height:86dvh;
@@ -461,7 +436,7 @@
     .modal-card{grid-template-columns:1fr;max-height:92dvh;overflow-y:auto}
     .modal-card > img{height:230px;min-height:0}
     .modal-copy{padding:24px 22px 26px}
-    .grid-view{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 14px}
+    .grid-view{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 14px;padding-top:92px}
     .grid-look{height:230px}
     .grid-look img{max-height:216px}
     .grid-meta h3{font-size:17px}
@@ -469,8 +444,6 @@
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important}
-    .garment{transform:none}
-    .garment.is-out{transform:translateY(-70px) scale(1.06)}
   }
 </style>
 </head>
@@ -490,37 +463,33 @@
 </header>
 
 <main>
-  <section class="intro">
-    <p class="eyebrow">Le portant</p>
-    <h1>Tirez une pièce vers vous.</h1>
-    <p class="lede">Comme dans la boutique : faites glisser le portant, puis tirez la pièce qui vous plaît. Elle sort du lot, vous la regardez — et vous la reposez d'un geste.</p>
-    <ul class="hints">
-      <li><span aria-hidden="true">↔</span> Glissez le portant</li>
-      <li><span aria-hidden="true">↑</span> Tirez une pièce</li>
-      <li><span aria-hidden="true">↓</span> Relâchez pour la reposer</li>
-    </ul>
-  </section>
-
-  <section class="rail-section" id="railSection" aria-label="Le portant">
-    <div class="rack-shell">
-      <button class="rail-arrow prev" id="prevBtn" type="button" aria-label="Pièces précédentes">←</button>
-      <div class="rack" id="rack">
-        <div class="items" id="items">
-          <div class="rail" aria-hidden="true"></div>
-        </div>
-      </div>
-      <button class="rail-arrow next" id="nextBtn" type="button" aria-label="Pièces suivantes">→</button>
+  <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
+    <div class="world" id="world">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-perspective.webp" alt="Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond." draggable="false">
+      <div class="garments" id="items"></div>
     </div>
-    <p class="rack-note">Glissez le portant ↔&nbsp;&nbsp;·&nbsp;&nbsp;Tirez une pièce ↑</p>
+    <div class="scene-caption" id="caption">
+      <div class="cap-left">
+        <p class="eyebrow">La boutique</p>
+        <h1>Tirez une pièce vers vous.</h1>
+      </div>
+      <div class="cap-right">
+        <p class="lede">Attrapez une pièce du portant — à la souris ou du doigt — et tirez-la : elle vient à vous, comme dans la vraie vie.</p>
+        <ul class="hints">
+          <li><span aria-hidden="true">✋</span> Touchez une pièce</li>
+          <li class="pan-hint"><span aria-hidden="true">↔</span> Glissez pour regarder</li>
+          <li><span aria-hidden="true">↗</span> Tirez-la vers vous</li>
+        </ul>
+        <p class="fine">Prototype jetable · pièces, prix et photos fictifs</p>
+      </div>
+    </div>
   </section>
 
-  <section class="grid-view" id="gridView" aria-label="Toutes les pièces, vue liste"></section>
+  <section class="grid-view" id="gridView" aria-label="Toutes les pièces, vue liste">
+    <h2 class="grid-intro">Toutes les pièces</h2>
+    <p class="grid-note">Vue liste de secours — la vraie expérience, c'est le portant. Prototype jetable, pièces et prix fictifs.</p>
+  </section>
 </main>
-
-<footer class="foot">
-  <span>Clothes by Ana — prototype jetable</span>
-  <span>Les pièces, prix et photos sont des exemples pour tester le geste.</span>
-</footer>
 
 <aside class="sheet" id="sheet" aria-hidden="true" aria-label="Pièce tirée du portant">
   <div class="sheet-head">
@@ -555,7 +524,7 @@
     <div class="modal-copy">
       <p class="eyebrow">La Cabine</p>
       <h2 id="cabineTitle">L'essayage viendra ici.</h2>
-      <p>Ce prototype teste seulement le portant. Dans la vraie boutique, vous déposeriez votre photo : la pièce apparaîtrait sur vous, dans un miroir.</p>
+      <p>Ce prototype teste le portant dans sa boutique en perspective. Dans la vraie boutique, vous déposeriez votre photo : la pièce apparaîtrait sur vous, dans un miroir.</p>
       <button class="btn primary" id="modalBack" type="button">Revenir au portant</button>
     </div>
   </div>
@@ -567,61 +536,60 @@
 (function () {
   'use strict';
 
+  /* Position des pièces sur le portant :
+     x = position horizontale sur l'image (0 à 1),
+     h = hauteur de la pièce (fraction de la hauteur de l'image).
+     Leurs abscisses suivent la ligne du portant mesurée sur l'illustration. */
   var GARMENTS = [
     {
-      id: 'robe-fleurie',
-      name: 'Robe fleurie',
-      price: '135 €',
-      color: 'Rose & ivoire',
-      img: 'assets/robe-fleurie.webp',
-      sizes: ['XS', 'S', 'M', 'L'],
+      id: 'robe-fleurie', name: 'Robe fleurie', price: '135 €', color: 'Rose & ivoire',
+      img: 'assets/robe-fleurie.webp', sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Une robe midi à fleurs, volants discrets et taille élastiquée. Douce, légère, à porter dès les beaux jours.',
-      note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »'
+      note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »',
+      x: 0.188, h: 0.355
     },
     {
-      id: 'blouse-blanche',
-      name: 'Blouse blanche',
-      price: '85 €',
-      color: 'Blanc cassé',
-      img: 'assets/blouse-blanche.webp',
-      sizes: ['S', 'M', 'L'],
+      id: 'blouse-blanche', name: 'Blouse blanche', price: '85 €', color: 'Blanc cassé',
+      img: 'assets/blouse-blanche.webp', sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
-      note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »'
+      note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »',
+      x: 0.243, h: 0.275
     },
     {
-      id: 'pantalon-fluide',
-      name: 'Pantalon fluide',
-      price: '110 €',
-      color: 'Beige sable',
-      img: 'assets/pantalon-fluide.webp',
-      sizes: ['34', '36', '38', '40'],
-      desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
-      note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »'
-    },
-    {
-      id: 'cardigan-maille',
-      name: 'Cardigan en maille',
-      price: '125 €',
-      color: 'Écru',
-      img: 'assets/cardigan-maille.webp',
-      sizes: ['S', 'M', 'L'],
+      id: 'cardigan-maille', name: 'Cardigan en maille', price: '125 €', color: 'Écru',
+      img: 'assets/cardigan-maille.webp', sizes: ['S', 'M', 'L'],
       desc: 'Grosse maille torsadée, boutons bois, coupe droite. Le compagnon des matins frais.',
-      note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »'
+      note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »',
+      x: 0.300, h: 0.245
     },
     {
-      id: 'jupe-plissee',
-      name: 'Jupe plissée',
-      price: '95 €',
-      color: 'Caramel',
-      img: 'assets/jupe-plissee.webp',
-      sizes: ['XS', 'S', 'M', 'L'],
+      id: 'pantalon-fluide', name: 'Pantalon fluide', price: '110 €', color: 'Beige sable',
+      img: 'assets/pantalon-fluide.webp', sizes: ['34', '36', '38', '40'],
+      desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
+      note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »',
+      x: 0.355, h: 0.225
+    },
+    {
+      id: 'jupe-plissee', name: 'Jupe plissée', price: '95 €', color: 'Caramel',
+      img: 'assets/jupe-plissee.webp', sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Satin plissé, taille élastiquée et tombé midi. Elle fait bouger une tenue très simple.',
-      note: 'Ana : « Le caramel, cette année on en met partout. »'
+      note: 'Ana : « Le caramel, cette année on en met partout. »',
+      x: 0.435, h: 0.180
     }
   ];
 
+  /* Repères mesurés sur l'illustration (image 2496 × 1664). */
+  var IMG = {
+    w: 2496, h: 1664,
+    railX1: 0.1261, railY1: 0.2931,
+    railX2: 0.5147, railY2: 0.4254
+  };
+  var PULL_DISTANCE = 170;
+
+  var shop = document.getElementById('shop');
+  var world = document.getElementById('world');
+  var bg = document.getElementById('shopBg');
   var itemsEl = document.getElementById('items');
-  var rack = document.getElementById('rack');
   var sheet = document.getElementById('sheet');
   var modal = document.getElementById('cabineModal');
   var toast = document.getElementById('toast');
@@ -638,19 +606,21 @@
   var sheetNote = document.getElementById('sheetNote');
   var sheetSizes = document.getElementById('sheetSizes');
 
-  var PULL_DISTANCE = 210;
+  var view = { vw: 0, vh: 0, dw: 0, dh: 0, ox: 0, oy: 0, minOx: 0, maxOx: 0 };
+  var items = {};
   var pulledId = null;
+  var drag = null;
+  var pan = null;
   var cartCount = 0;
   var toastTimer = null;
-  var drag = null;
-  var bgDrag = null;
 
-  function byId(id) {
-    for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i];
-    return null;
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function byId(id) { for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i]; return null; }
+  function railY(x) {
+    return IMG.railY1 + (x - IMG.railX1) * ((IMG.railY2 - IMG.railY1) / (IMG.railX2 - IMG.railX1));
   }
 
-  /* ---------- construire le portant ---------- */
+  /* ---------- construire les pièces sur le portant ---------- */
   GARMENTS.forEach(function (g) {
     var art = document.createElement('article');
     art.className = 'garment';
@@ -658,31 +628,23 @@
     art.tabIndex = 0;
     art.setAttribute('role', 'button');
     art.setAttribute('aria-label', g.name + ', ' + g.price + '. Tirer vers soi ou appuyer pour ouvrir la pièce.');
+    art.style.zIndex = String(Math.round(g.h * 100));
+
     var cue = document.createElement('span');
     cue.className = 'cue';
     cue.setAttribute('aria-hidden', 'true');
-    cue.textContent = 'Tirer ↑';
-    var look = document.createElement('div');
-    look.className = 'look';
+    cue.textContent = g.name + ' · ' + g.price;
+
     var img = document.createElement('img');
     img.src = g.img;
     img.alt = g.name;
     img.draggable = false;
-    look.appendChild(img);
-    var label = document.createElement('div');
-    label.className = 'label';
-    var name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = g.name;
-    var price = document.createElement('span');
-    price.className = 'price';
-    price.textContent = g.price;
-    label.appendChild(name);
-    label.appendChild(price);
+    img.addEventListener('load', function () { placeItems(); });
+
+    art.appendChild(img);
     art.appendChild(cue);
-    art.appendChild(look);
-    art.appendChild(label);
     itemsEl.appendChild(art);
+    items[g.id] = { el: art, img: img, g: g };
   });
 
   /* ---------- construire la vue liste ---------- */
@@ -715,7 +677,69 @@
     gridView.appendChild(card);
   });
 
-  /* ---------- pièce tirée / panneau ---------- */
+  /* ---------- mise en page de la scène ---------- */
+  function computeView(requestedOx) {
+    var vw = shop.clientWidth, vh = shop.clientHeight;
+    if (!vw || !vh) return;
+    var scale = Math.max(vw / IMG.w, vh / IMG.h);
+    var dw = IMG.w * scale, dh = IMG.h * scale;
+
+    var ox;
+    if (dw > vw + 1) {
+      var minOx = vw - dw;
+      if (typeof requestedOx === 'number') ox = clamp(requestedOx, minOx, 0);
+      else ox = clamp(vw * 0.5 - 0.285 * dw, minOx, 0);
+    } else {
+      ox = (vw - dw) / 2;
+    }
+    var oy;
+    if (dh > vh + 1) oy = clamp(vh * 0.5 - 0.47 * dh, vh - dh, 0);
+    else oy = (vh - dh) / 2;
+
+    view = {
+      vw: vw, vh: vh, dw: dw, dh: dh, ox: ox, oy: oy,
+      minOx: Math.min(0, vw - dw), maxOx: 0
+    };
+    bg.style.width = dw + 'px';
+    bg.style.height = dh + 'px';
+    bg.style.left = ox + 'px';
+    bg.style.top = oy + 'px';
+    shop.classList.toggle('can-pan', dw > vw + 1);
+    placeItems();
+  }
+
+  function placeItems() {
+    if (!view.vw) return;
+    for (var id in items) {
+      var it = items[id], g = it.g, el = it.el;
+      var cx = view.ox + g.x * view.dw;
+      var top = view.oy + railY(g.x) * view.dh;
+      var height = g.h * view.dh;
+      el.style.left = cx.toFixed(1) + 'px';
+      el.style.top = top.toFixed(1) + 'px';
+      el.style.height = height.toFixed(1) + 'px';
+
+      /* cible « pièce tirée » : grande, devant, à gauche du panneau */
+      var mobile = view.vw < 760;
+      var sheetW = mobile ? 0 : Math.min(420, view.vw * 0.94);
+      var availW = Math.max(180, view.vw - sheetW);
+      var aspect = (it.img.naturalWidth && it.img.naturalHeight)
+        ? it.img.naturalWidth / it.img.naturalHeight
+        : 0.5;
+      var heroH = mobile ? view.vh * 0.56 : Math.min(view.vh * 0.78, 660);
+      heroH = Math.min(heroH, (availW * 0.88) / aspect);
+      var scale = heroH / height;
+      var heroCx = mobile ? view.vw * 0.5 : availW * 0.5;
+      var heroTop = mobile ? view.vh * 0.085 : Math.max(54, (view.vh - heroH) * 0.5);
+      el.style.setProperty('--dx', (heroCx - cx).toFixed(1) + 'px');
+      el.style.setProperty('--dy', (heroTop - top).toFixed(1) + 'px');
+      el.style.setProperty('--sc', scale.toFixed(3));
+    }
+  }
+
+  function layout(requestedOx) { computeView(requestedOx); }
+
+  /* ---------- panneau de la pièce tirée ---------- */
   function fillSheet(g) {
     sheetImg.src = g.img;
     sheetImg.alt = g.name;
@@ -740,179 +764,146 @@
   }
 
   function openGarment(id) {
-    var el = itemsEl.querySelector('.garment[data-id="' + id + '"]');
-    if (!el) return;
-    var prev = itemsEl.querySelector('.garment.is-out');
-    if (prev && prev !== el) {
-      prev.classList.remove('is-out');
-      prev.classList.remove('pulling');
-      prev.style.removeProperty('--p');
+    var it = items[id];
+    if (!it) return;
+    if (pulledId && pulledId !== id && items[pulledId]) {
+      items[pulledId].el.classList.remove('is-out');
+      items[pulledId].el.style.removeProperty('--p');
     }
-    el.classList.remove('pulling');
-    el.style.removeProperty('--p');
-    el.classList.add('is-out');
-    itemsEl.classList.remove('pulling');
+    it.el.classList.remove('dragging');
+    it.el.style.removeProperty('--p');
+    it.el.classList.add('is-out');
+    itemsEl.classList.add('has-active');
+    shop.classList.add('has-active');
     pulledId = id;
-    fillSheet(byId(id));
+    resetParallax();
+    fillSheet(it.g);
     sheet.classList.add('open');
     sheet.setAttribute('aria-hidden', 'false');
     if (sheet.scrollTop) sheet.scrollTop = 0;
-    el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }
 
   function closeGarment() {
-    var el = itemsEl.querySelector('.garment.is-out');
-    if (el) {
-      el.classList.remove('is-out');
+    if (pulledId && items[pulledId]) {
+      items[pulledId].el.classList.remove('is-out');
+      items[pulledId].el.style.removeProperty('--p');
     }
     pulledId = null;
-    itemsEl.classList.remove('pulling');
+    itemsEl.classList.remove('has-active');
+    shop.classList.remove('has-active');
     sheet.classList.remove('open');
     sheet.setAttribute('aria-hidden', 'true');
   }
 
   document.getElementById('sheetClose').addEventListener('click', closeGarment);
 
-  /* ---------- le geste ---------- */
-  function pullProgress(dy) {
-    return Math.max(0, Math.min(1, -dy / PULL_DISTANCE));
-  }
-
-  function setPull(el, p) {
-    el.style.setProperty('--p', p.toFixed(3));
-    el.classList.toggle('pulling', p > 0.02);
-    itemsEl.classList.toggle('pulling', p > 0.02);
-  }
-
+  /* ---------- le geste : attraper une pièce et la tirer ---------- */
   itemsEl.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    var el = e.target.closest ? e.target.closest('.garment') : null;
-    if (!el) return;
+    var art = e.target.closest ? e.target.closest('.garment') : null;
+    if (!art) return;
+    if (art.classList.contains('is-out')) return;
     drag = {
-      pid: e.pointerId,
-      el: el,
-      id: el.dataset.id,
-      x0: e.clientX,
-      y0: e.clientY,
-      mode: null,
-      startScroll: rack.scrollLeft,
-      type: e.pointerType
+      pid: e.pointerId, el: art, id: art.dataset.id,
+      x0: e.clientX, y0: e.clientY, type: e.pointerType, moved: false
     };
-    try { el.setPointerCapture(e.pointerId); } catch (err) {}
-    el.classList.add('grabbing');
+    try { art.setPointerCapture(e.pointerId); } catch (err) {}
+    art.classList.add('dragging');
+    resetParallax();
+    if (e.cancelable) e.preventDefault();
   });
 
   itemsEl.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.pid) return;
-    var dx = e.clientX - drag.x0;
-    var dy = e.clientY - drag.y0;
-
-    if (!drag.mode) {
-      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
-        drag.mode = drag.type === 'mouse' ? 'pan' : 'native';
-      } else if (dy < -8 && Math.abs(dy) > Math.abs(dx)) {
-        drag.mode = 'pull';
-      } else if (dy > 8) {
-        drag.mode = 'down';
-      } else {
-        return;
-      }
-    }
-
-    if (drag.mode === 'pan') {
-      rack.scrollLeft = drag.startScroll - dx;
-    } else if (drag.mode === 'pull') {
-      if (e.cancelable) e.preventDefault();
-      setPull(drag.el, pullProgress(dy));
-    }
-  }, { passive: false });
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 6) drag.moved = true;
+    var p = Math.min(1, dist / PULL_DISTANCE);
+    drag.el.style.setProperty('--p', p.toFixed(3));
+  }, { passive: true });
 
   function endDrag(e) {
     if (!drag || (e && e.pointerId !== drag.pid)) return;
-    var el = drag.el;
-    var id = drag.id;
-    var mode = drag.mode;
-    var x = e ? Math.abs(e.clientX - drag.x0) : 0;
-    var y = e ? Math.abs(e.clientY - drag.y0) : 0;
-    var current = parseFloat(el.style.getPropertyValue('--p')) || 0;
-
-    el.classList.remove('grabbing');
+    var art = drag.el, id = drag.id, moved = drag.moved;
+    var p = parseFloat(art.style.getPropertyValue('--p')) || 0;
+    art.classList.remove('dragging');
     drag = null;
-
-    if (mode === 'pull') {
-      if (current > 0.3) {
-        openGarment(id);
-      } else {
-        setPull(el, 0);
-        el.style.removeProperty('--p');
-      }
-    } else if (mode === null && x < 6 && y < 6) {
-      /* simple clic / tap : la pièce sort aussi */
+    if (!moved || p > 0.32) {
+      art.style.removeProperty('--p');
       openGarment(id);
     } else {
-      el.classList.remove('pulling');
-      itemsEl.classList.remove('pulling');
-      el.style.removeProperty('--p');
-      if (mode === 'down') {
-        el.style.removeProperty('--p');
-      }
+      art.style.removeProperty('--p');
     }
   }
-
   itemsEl.addEventListener('pointerup', endDrag);
-  itemsEl.addEventListener('pointercancel', function (e) {
-    if (drag && e.pointerId === drag.pid) {
-      var el = drag.el;
-      el.classList.remove('grabbing', 'pulling');
-      itemsEl.classList.remove('pulling');
-      el.style.removeProperty('--p');
-      drag = null;
-    }
-  });
+  itemsEl.addEventListener('pointercancel', endDrag);
 
   itemsEl.addEventListener('keydown', function (e) {
-    var el = e.target.closest ? e.target.closest('.garment') : null;
-    if (!el) return;
+    var art = e.target.closest ? e.target.closest('.garment') : null;
+    if (!art) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (el.classList.contains('is-out')) closeGarment();
-      else openGarment(el.dataset.id);
+      openGarment(art.dataset.id);
     }
   });
 
-  /* ---------- déplacer le portant (souris sur le fond) ---------- */
-  rack.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    if (e.target.closest && e.target.closest('.garment')) return;
-    bgDrag = { pid: e.pointerId, x0: e.clientX, s0: rack.scrollLeft };
-    try { rack.setPointerCapture(e.pointerId); } catch (err) {}
-    rack.classList.add('grabbing');
+  /* ---------- se promener dans la boutique (glisser le décor) ---------- */
+  shop.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest && (e.target.closest('.garment') || e.target.closest('button') || e.target.closest('.scene-caption'))) return;
+    pan = { pid: e.pointerId, x0: e.clientX, ox0: view.ox, moved: false };
+    try { shop.setPointerCapture(e.pointerId); } catch (err) {}
+    shop.classList.add('panning');
   });
-  rack.addEventListener('pointermove', function (e) {
-    if (!bgDrag || e.pointerId !== bgDrag.pid) return;
-    rack.scrollLeft = bgDrag.s0 - (e.clientX - bgDrag.x0);
-  });
-  function endBg(e) {
-    if (!bgDrag || (e && e.pointerId !== bgDrag.pid)) return;
-    bgDrag = null;
-    rack.classList.remove('grabbing');
-  }
-  rack.addEventListener('pointerup', endBg);
-  rack.addEventListener('pointercancel', endBg);
 
-  /* ---------- flèches ---------- */
-  document.getElementById('prevBtn').addEventListener('click', function () {
-    rack.scrollBy({ left: -320, behavior: 'smooth' });
+  shop.addEventListener('pointermove', function (e) {
+    if (pan && e.pointerId === pan.pid) {
+      var dx = e.clientX - pan.x0;
+      if (Math.abs(dx) > 6) pan.moved = true;
+      if (view.minOx < view.maxOx) {
+        var nextOx = clamp(pan.ox0 + dx, view.minOx, view.maxOx);
+        if (Math.abs(nextOx - view.ox) > 0.1) {
+          view.ox = nextOx;
+          bg.style.left = view.ox.toFixed(1) + 'px';
+          placeItems();
+        }
+      }
+    } else if (e.pointerType !== 'touch') {
+      onShopMove(e);
+    }
   });
-  document.getElementById('nextBtn').addEventListener('click', function () {
-    rack.scrollBy({ left: 320, behavior: 'smooth' });
-  });
+
+  function endPan(e) {
+    if (!pan || (e && e.pointerId !== pan.pid)) return;
+    var wasClick = !pan.moved;
+    pan = null;
+    shop.classList.remove('panning');
+    if (wasClick && pulledId) closeGarment();
+  }
+  shop.addEventListener('pointerup', endPan);
+  shop.addEventListener('pointercancel', endPan);
+
+  /* ---------- léger effet de profondeur au passage de la souris ---------- */
+  function onShopMove(e) {
+    if (drag || pan || pulledId) return;
+    var nx = (e.clientX - view.vw / 2) / view.vw;
+    var ny = (e.clientY - view.vh / 2) / view.vh;
+    world.style.transform = 'translate3d(' + (-nx * 11).toFixed(1) + 'px,' + (-ny * 7).toFixed(1) + 'px,0) scale(1.012)';
+  }
+  function resetParallax() {
+    world.style.transform = 'scale(1.012)';
+  }
+  shop.addEventListener('pointerleave', resetParallax);
 
   /* ---------- vue liste ---------- */
   viewToggle.addEventListener('click', function () {
     var simple = document.body.classList.toggle('simple');
     viewToggle.textContent = simple ? 'Vue portant' : 'Vue liste';
     closeGarment();
+    resetParallax();
+    if (!simple) {
+      requestAnimationFrame(function () { layout(); });
+    }
   });
 
   /* ---------- panier ---------- */
@@ -959,9 +950,15 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (modal.classList.contains('open')) closeModal();
-      else if (sheet.classList.contains('open')) closeGarment();
+      else if (pulledId) closeGarment();
     }
   });
+
+  /* ---------- démarrage ---------- */
+  window.addEventListener('resize', function () { layout(); });
+  window.addEventListener('load', function () { layout(); });
+  layout();
+  requestAnimationFrame(function () { layout(); });
 })();
 </script>
 </body>
