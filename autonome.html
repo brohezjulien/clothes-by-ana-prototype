@@ -224,17 +224,9 @@
   }
   .garment:hover .cue{opacity:1;transform:translate(-50%,0)}
   .garments:not(.has-active) .garment:not(.is-out):not(.dragging).is-hover{
-    --hp:.75;
-    transform:
-      translate(-50%, 0)
-      translateX(calc(var(--dx, 0px) * var(--hp) * .35))
-      translateY(calc(var(--dy, 0px) * var(--hp)))
-      scale(calc(1 + (var(--sc, 1) - 1) * var(--hp)));
+    transform:translate(-50%, 0) translateX(28px) translateY(-2px) rotate(.6deg) scale(1.02);
     z-index:50 !important;
-    transition:transform .45s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
-  }
-  .garments:not(.has-active) .garment.is-hover img{
-    filter:drop-shadow(0 26px 26px rgba(49,33,18,.3));
+    transition:transform .32s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
   }
 
   .scene-caption{
@@ -488,9 +480,6 @@
   .zoom-text-btn:hover{background:var(--paper-2)}
   .zoom-text-btn[disabled]{opacity:.35;cursor:default}
   .zoom-text-btn[disabled]:hover{background:none}
-  @media (min-width:761px){
-    .zoom-hud{right:calc(min(420px, 94vw))}
-  }
   .flip-btn[disabled]{opacity:.35;cursor:default}
   .flip-btn[disabled]:hover{border-color:var(--line);background:none}
 
@@ -548,10 +537,6 @@
   .swap-btn:hover{background:#fff;transform:translateY(-50%) scale(1.05)}
   .swap-prev{left:18px}
   .swap-next{right:18px}
-  @media (min-width:761px){
-    .swap-next{right:calc(min(420px, 94vw) + 18px)}
-  }
-
   /* ---------- mobile ---------- */
   @media (max-width:760px){
     .proto,.ghost{display:none}
@@ -581,8 +566,13 @@
     .zoom-text-btn{font-size:11.5px;padding:7px 8px}
     .zoom-caption{font-size:11.5px}
     body.zooming .sheet{transform:translateY(110%);pointer-events:none}
-    .piece-tools{top:130px !important;left:auto !important;right:12px;gap:8px}
-    .piece-tool{padding:8px 12px;font-size:11.5px;gap:7px}
+    .piece-tools{
+      top:auto !important;bottom:16px;left:50% !important;right:auto;
+      transform:translateX(-50%);
+      flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px;
+      width:max-content;max-width:calc(100% - 20px);
+    }
+    .piece-tool{padding:8px 11px;font-size:11px;gap:6px}
     .piece-tool svg{width:14px;height:14px}
     .sheet{
       top:auto;bottom:0;left:0;right:0;
@@ -666,13 +656,21 @@
       </div>
     </div>
     <div class="piece-tools" id="pieceTools" aria-hidden="true">
+      <button class="piece-tool" id="toolTurn" type="button" aria-label="Tourner la pièce (voir le dos)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
+        Tourner
+      </button>
       <button class="piece-tool" id="toolZoom" type="button" aria-label="Zoomer sur la pièce">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
         Zoom
       </button>
-      <button class="piece-tool" id="toolFabric" type="button" aria-label="Voir la matière et zoomer">
+      <button class="piece-tool" id="toolFabric" type="button" aria-label="Zoomer sur la matière">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v16M12 4v16M16 4v16M4 8h16M4 12h16M4 16h16"/></svg>
-        Matière
+        Zoom matière
+      </button>
+      <button class="piece-tool" id="toolInfo" type="button" aria-label="Voir la fiche : prix, tailles, panier">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+        Fiche
       </button>
     </div>
   </section>
@@ -686,11 +684,7 @@
 <aside class="sheet" id="sheet" aria-hidden="true" aria-label="Pièce tirée du portant">
   <div class="sheet-head">
     <span class="eyebrow">Tirée du portant</span>
-    <div class="sheet-tools">
-      <button class="flip-btn" id="zoomBtn" type="button">Zoom</button>
-      <button class="flip-btn" id="flipBtn" type="button">Voir le dos</button>
-      <button class="icon-btn" id="sheetClose" type="button" aria-label="Reposer la pièce">×</button>
-    </div>
+    <button class="icon-btn" id="sheetClose" type="button" aria-label="Fermer la fiche">×</button>
   </div>
   <div class="sheet-top">
     <img id="sheetImg" alt="">
@@ -804,13 +798,13 @@
   var cartCountEl = document.getElementById('cartCount');
   var cartBtn = document.getElementById('cartBtn');
   var viewToggle = document.getElementById('viewToggle');
-  var flipBtn = document.getElementById('flipBtn');
   var swapPrev = document.getElementById('swapPrev');
   var swapNext = document.getElementById('swapNext');
-  var zoomBtn = document.getElementById('zoomBtn');
   var pieceTools = document.getElementById('pieceTools');
+  var toolTurn = document.getElementById('toolTurn');
   var toolZoom = document.getElementById('toolZoom');
   var toolFabric = document.getElementById('toolFabric');
+  var toolInfo = document.getElementById('toolInfo');
   var zoomCatcher = document.getElementById('zoomCatcher');
   var zoomHud = document.getElementById('zoomHud');
   var zoomCaption = document.getElementById('zoomCaption');
@@ -977,10 +971,8 @@
       el.style.top = top.toFixed(1) + 'px';
       el.style.height = height.toFixed(1) + 'px';
 
-      /* cible « pièce tirée » : grande, devant, à gauche du panneau */
+      /* cible « pièce tirée » : grande, au centre de l'écran */
       var mobile = view.vw < 760;
-      var sheetW = mobile ? 0 : Math.min(420, view.vw * 0.94);
-      var availW = Math.max(180, view.vw - sheetW);
       var aspectFront = (it.img.naturalWidth && it.img.naturalHeight)
         ? it.img.naturalWidth / it.img.naturalHeight
         : 0.5;
@@ -989,11 +981,12 @@
         : aspectFront;
       var aspect = Math.max(aspectFront, aspectBack);
       el.style.width = (height * aspectFront).toFixed(1) + 'px';
-      var heroH = mobile ? view.vh * 0.56 : Math.min(view.vh * 0.78, 660);
-      heroH = Math.min(heroH, (availW * 0.88) / aspect);
+      var heroH = mobile ? view.vh * 0.62 : Math.min(view.vh * 0.78, 660);
+      var maxHeroW = mobile ? view.vw * 0.92 : Math.max(280, view.vw - 300);
+      heroH = Math.min(heroH, maxHeroW / aspect);
       var scale = heroH / height;
-      var heroCx = mobile ? view.vw * 0.5 : availW * 0.5;
-      var heroTop = mobile ? view.vh * 0.085 : Math.max(54, (view.vh - heroH) * 0.5);
+      var heroCx = view.vw * 0.5;
+      var heroTop = Math.max(mobile ? 70 : 54, (view.vh - heroH) * (mobile ? 0.46 : 0.5));
       el.style.setProperty('--dx', (heroCx - cx).toFixed(1) + 'px');
       el.style.setProperty('--dy', (heroTop - top).toFixed(1) + 'px');
       el.style.setProperty('--sc', scale.toFixed(3));
@@ -1013,18 +1006,17 @@
       pieceTools.style.top = '';
       return;
     }
-    var sheetW = Math.min(420, view.vw * 0.94);
-    var availW = view.vw - sheetW;
     var it = items[pulledId];
     var fabric = it.el.classList.contains('fabric');
     var aspect = fabric ? 1 : (it.el.classList.contains('flipped') ? hero.aspectBack : hero.aspectFront);
     var w = hero.height * aspect;
-    var toolsW = pieceTools.offsetWidth || 96;
+    var toolsW = pieceTools.offsetWidth || 130;
+    var toolsH = pieceTools.offsetHeight || 190;
     var x = hero.cx + w / 2 + 16;
-    x = Math.min(x, availW - toolsW - 14);
+    x = Math.min(x, view.vw - toolsW - 14);
     x = Math.max(x, 14);
-    var y = hero.top + hero.height * 0.34;
-    y = Math.max(86, Math.min(y, view.vh - 140));
+    var y = hero.top + Math.max(0, (hero.height - toolsH) / 2);
+    y = Math.max(86, Math.min(y, view.vh - toolsH - 18));
     pieceTools.style.left = x.toFixed(1) + 'px';
     pieceTools.style.top = y.toFixed(1) + 'px';
   }
@@ -1070,15 +1062,12 @@
     var it = pulledId ? items[pulledId] : null;
     var flipped = !!(it && it.el.classList.contains('flipped'));
     var fabric = !!(it && it.el.classList.contains('fabric'));
-    flipBtn.textContent = flipped ? 'Voir le devant' : 'Voir le dos';
-    flipBtn.disabled = fabric;
     zoomFlip.textContent = flipped ? 'Voir le devant' : 'Voir le dos';
     zoomFlip.disabled = !zoom.open || fabric;
     zoomFabric.textContent = fabric ? 'Voir la pièce' : 'Voir la matière';
     zoomCaption.textContent = fabric
       ? ((it.g.fabric || '') + ' — exemple')
       : (zoom.open ? 'Molette ou pincement pour zoomer · glissez pour vous déplacer' : '');
-    zoomBtn.textContent = zoom.open ? 'Quitter' : 'Zoom';
   }
 
   function toggleFlip() {
@@ -1098,15 +1087,14 @@
     openGarment(next.id);
   }
 
-  flipBtn.addEventListener('click', toggleFlip);
+  toolTurn.addEventListener('click', toggleFlip);
+  toolInfo.addEventListener('click', openSheet);
   swapPrev.addEventListener('click', function () { swapGarment(-1); });
   swapNext.addEventListener('click', function () { swapGarment(1); });
 
   /* ---------- zoom / matière, dans la boutique ---------- */
   function zoomFrame() {
-    var mobile = view.vw < 760;
-    var sheetW = mobile ? 0 : Math.min(420, view.vw * 0.94);
-    return { left: 0, top: 70, right: view.vw - sheetW, bottom: view.vh - 82 };
+    return { left: 0, top: 70, right: view.vw, bottom: view.vh - 82 };
   }
 
   function clampZoomPan() {
@@ -1229,7 +1217,6 @@
     updateFlipBtn();
   }
 
-  zoomBtn.addEventListener('click', function () { openZoom('piece'); });
   toolZoom.addEventListener('click', function () { openZoom('piece'); });
   toolFabric.addEventListener('click', function () { openZoom('fabric'); });
   zoomClose.addEventListener('click', closeZoom);
@@ -1306,10 +1293,23 @@
   zoomCatcher.addEventListener('pointerup', endZoomPointer);
   zoomCatcher.addEventListener('pointercancel', endZoomPointer);
 
+  function openSheet() {
+    if (!pulledId) return;
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    if (sheet.scrollTop) sheet.scrollTop = 0;
+  }
+
+  function closeSheet() {
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+  }
+
   function openGarment(id) {
     var it = items[id];
     if (!it) return;
     if (zoom.open) closeZoom();
+    closeSheet();
     if (pulledId && pulledId !== id && items[pulledId]) {
       items[pulledId].el.classList.remove('is-out');
       items[pulledId].el.style.removeProperty('--p');
@@ -1323,11 +1323,8 @@
     pulledId = id;
     resetParallax();
     fillSheet(it.g);
-    sheet.classList.add('open');
-    sheet.setAttribute('aria-hidden', 'false');
     updateFlipBtn();
     placePieceTools();
-    if (sheet.scrollTop) sheet.scrollTop = 0;
     if (!hintShown) {
       hintShown = true;
       showToast("Touchez la pièce pour la retourner · glissez-la pour changer d'article", 4200);
@@ -1345,11 +1342,10 @@
     updateFlipBtn();
     itemsEl.classList.remove('has-active');
     shop.classList.remove('has-active');
-    sheet.classList.remove('open');
-    sheet.setAttribute('aria-hidden', 'true');
+    closeSheet();
   }
 
-  document.getElementById('sheetClose').addEventListener('click', closeGarment);
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
 
   /* ---------- le geste : attraper une pièce et la tirer ---------- */
   itemsEl.addEventListener('pointerdown', function (e) {
@@ -1537,6 +1533,7 @@
     if (e.key === 'Escape') {
       if (zoom.open) closeZoom();
       else if (modal.classList.contains('open')) closeModal();
+      else if (sheet.classList.contains('open')) closeSheet();
       else if (pulledId) closeGarment();
       return;
     }
