@@ -162,7 +162,7 @@
     position:relative;
     width:100%;height:100%;
     transform-style:preserve-3d;
-    transition:transform .85s cubic-bezier(.2,.8,.25,1);
+    transition:transform .85s cubic-bezier(.2,.8,.25,1), opacity .35s ease, visibility 0s linear 0s;
   }
   .garment.flipped .flipper{transform:rotateY(180deg)}
   .garment .face{
@@ -174,20 +174,45 @@
   .garment .face.back{transform:rotateY(180deg)}
   .garment .fabric-shot{
     position:absolute;inset:0;
-    display:none;align-items:flex-start;justify-content:center;
+    display:flex;align-items:flex-start;justify-content:center;
     pointer-events:none;
+    opacity:0;
+    transition:opacity .4s ease;
   }
-  .garment.fabric .fabric-shot{display:flex}
-  .garment.fabric .flipper{visibility:hidden}
+  .garment.fabric .fabric-shot{opacity:1}
+  .garment.fabric .flipper{
+    opacity:0;visibility:hidden;
+    transition:transform .85s cubic-bezier(.2,.8,.25,1), opacity .35s ease, visibility 0s linear .35s;
+  }
   .garment .fabric-shot img{
     height:auto;max-height:100%;width:auto;max-width:calc(100vw - 28px);
     border-radius:16px;
+    transform-origin:50% 45%;
+  }
+  /* zoom du vêtement vers le gros plan matière */
+  .garment.fabric.fabric-entering .flipper{
+    visibility:visible;
+    animation:garmentZoomIn .9s cubic-bezier(.3,.1,.2,1) both;
+  }
+  .garment.fabric.fabric-entering .fabric-shot img{
+    animation:fabricZoomIn 1s cubic-bezier(.22,.86,.25,1) both;
+  }
+  @keyframes garmentZoomIn{
+    0%{transform:scale(1);opacity:1}
+    55%{transform:scale(2.05);opacity:1}
+    100%{transform:scale(2.7);opacity:0}
+  }
+  @keyframes fabricZoomIn{
+    0%{opacity:0;transform:scale(.82)}
+    32%{opacity:0;transform:scale(.82)}
+    100%{opacity:1;transform:scale(1)}
   }
   .garment.zooming{
-    transition:transform .22s ease-out, opacity .4s ease, filter .4s ease;
-    cursor:grab;
+    transition:transform .55s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
+    cursor:zoom-out;
   }
-  .garment.zpanning{transition:none;cursor:grabbing}
+  .garment.zooming .cue{opacity:0 !important;transition:none}
+  .shop.zooming .garment{pointer-events:none}
   .garment img{
     height:100%;
     width:auto;
@@ -435,11 +460,10 @@
   /* ---------- zoom / matière, dans la boutique ---------- */
   .zoom-catcher{
     position:absolute;inset:0;z-index:46;
-    display:none;touch-action:none;cursor:grab;
+    display:none;cursor:zoom-out;
     user-select:none;-webkit-user-select:none;
   }
   .shop.zooming .zoom-catcher{display:block}
-  .zoom-catcher.panning{cursor:grabbing}
   .shop.zooming .swap-nav{display:none !important}
   .zoom-hud{
     position:absolute;left:0;right:0;bottom:18px;z-index:58;
@@ -454,34 +478,45 @@
     padding:7px 14px;backdrop-filter:blur(8px);
   }
   .zoom-caption:empty{display:none}
-  .zoom-bar{
-    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
-    width:max-content;max-width:100%;
-    padding:8px 12px;
-    border-radius:22px;border:1px solid var(--line);
-    background:rgba(251,247,240,.93);
+  .fabric-chip{
+    display:flex;align-items:center;gap:12px;
+    max-width:min(560px, calc(100% - 20px));
+    padding:9px 18px 9px 10px;
+    border-radius:999px;
+    border:1px solid rgba(32,27,22,.1);
+    background:rgba(251,247,240,.94);
+    box-shadow:0 14px 34px rgba(30,20,10,.2);
     backdrop-filter:blur(12px);
-    box-shadow:0 14px 34px rgba(30,20,10,.16);
-    pointer-events:auto;
+    text-align:left;
+    animation:chipIn .55s cubic-bezier(.22,.86,.25,1.04) .58s both;
   }
-  .zoom-btn{
-    width:36px;height:36px;border-radius:50%;
-    border:1px solid var(--line);background:none;cursor:pointer;
-    display:grid;place-items:center;font-size:18px;line-height:1;
+  .fabric-chip[hidden]{display:none}
+  .fabric-chip-arrow{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;
+    background:rgba(163,38,49,.1);color:var(--accent);
+    animation:chipArrow 1.5s ease-in-out infinite alternate;
   }
-  .zoom-btn:hover{background:var(--paper-2)}
-  .zoom-pct{min-width:52px;text-align:center;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
-  .zoom-divider{width:1px;height:22px;background:var(--line);margin:0 4px}
-  .zoom-text-btn{
-    border:0;background:none;cursor:pointer;
-    padding:8px 11px;border-radius:999px;
-    font-size:12.5px;color:var(--ink);white-space:nowrap;
+  .fabric-chip-arrow svg{
+    width:18px;height:18px;
+    fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;
   }
-  .zoom-text-btn:hover{background:var(--paper-2)}
-  .zoom-text-btn[disabled]{opacity:.35;cursor:default}
-  .zoom-text-btn[disabled]:hover{background:none}
-  .flip-btn[disabled]{opacity:.35;cursor:default}
-  .flip-btn[disabled]:hover{border-color:var(--line);background:none}
+  .fabric-chip-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .fabric-chip-kicker{
+    font-size:9px;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+  .fabric-chip-kicker i{font-style:normal;opacity:.65}
+  .fabric-chip-text{font-size:13px;line-height:1.3;color:var(--ink)}
+  @keyframes chipIn{
+    from{opacity:0;transform:translateY(10px) scale(.96)}
+    to{opacity:1;transform:none}
+  }
+  @keyframes chipArrow{
+    from{transform:translateY(2px)}
+    to{transform:translateY(-3px)}
+  }
 
   /* ---------- boutons à droite de la pièce tirée ---------- */
   .piece-tools{
@@ -560,11 +595,12 @@
     .swap-prev{left:12px}
     .swap-next{right:12px}
     .zoom-hud{bottom:10px;gap:6px}
-    .zoom-bar{gap:3px;padding:6px 8px;border-radius:18px}
-    .zoom-btn{width:32px;height:32px;font-size:16px}
-    .zoom-pct{min-width:44px;font-size:12px}
-    .zoom-text-btn{font-size:11.5px;padding:7px 8px}
     .zoom-caption{font-size:11.5px}
+    .fabric-chip{padding:8px 14px 8px 8px;gap:9px;border-radius:22px}
+    .fabric-chip-arrow{width:32px;height:32px}
+    .fabric-chip-arrow svg{width:16px;height:16px}
+    .fabric-chip-kicker{font-size:8.5px}
+    .fabric-chip-text{font-size:11.5px}
     body.zooming .sheet{transform:translateY(110%);pointer-events:none}
     .piece-tools{
       top:auto !important;bottom:16px;left:50% !important;right:auto;
@@ -595,7 +631,7 @@
   }
 
   @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important}
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-delay:0s !important;scroll-behavior:auto !important}
   }
 </style>
 </head>
@@ -643,17 +679,16 @@
     </div>
     <div class="zoom-catcher" id="zoomCatcher" aria-hidden="true"></div>
     <div class="zoom-hud" id="zoomHud" aria-hidden="true">
-      <p class="zoom-caption" id="zoomCaption"></p>
-      <div class="zoom-bar">
-        <button class="zoom-btn" id="zoomOut" type="button" aria-label="Zoom arrière">−</button>
-        <span class="zoom-pct" id="zoomPct">100 %</span>
-        <button class="zoom-btn" id="zoomIn" type="button" aria-label="Zoom avant">+</button>
-        <span class="zoom-divider" aria-hidden="true"></span>
-        <button class="zoom-text-btn" id="zoomFabric" type="button">Voir la matière</button>
-        <button class="zoom-text-btn" id="zoomFlip" type="button">Voir le dos</button>
-        <button class="zoom-text-btn" id="zoomReset" type="button">Recentrer</button>
-        <button class="zoom-text-btn" id="zoomClose" type="button">Fermer</button>
+      <div class="fabric-chip" id="fabricChip" hidden>
+        <span class="fabric-chip-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 19V6"/><path d="M6.5 11.5 12 6l5.5 5.5"/></svg>
+        </span>
+        <span class="fabric-chip-body">
+          <span class="fabric-chip-kicker">La matière <i>· exemple</i></span>
+          <span class="fabric-chip-text" id="fabricChipText"></span>
+        </span>
       </div>
+      <p class="zoom-caption" id="zoomCaption"></p>
     </div>
     <div class="piece-tools" id="pieceTools" aria-hidden="true">
       <button class="piece-tool" id="toolTurn" type="button" aria-label="Tourner la pièce (voir le dos)">
@@ -808,13 +843,8 @@
   var zoomCatcher = document.getElementById('zoomCatcher');
   var zoomHud = document.getElementById('zoomHud');
   var zoomCaption = document.getElementById('zoomCaption');
-  var zoomPct = document.getElementById('zoomPct');
-  var zoomClose = document.getElementById('zoomClose');
-  var zoomIn = document.getElementById('zoomIn');
-  var zoomOut = document.getElementById('zoomOut');
-  var zoomReset = document.getElementById('zoomReset');
-  var zoomFabric = document.getElementById('zoomFabric');
-  var zoomFlip = document.getElementById('zoomFlip');
+  var fabricChip = document.getElementById('fabricChip');
+  var fabricChipText = document.getElementById('fabricChipText');
 
   var sheetImg = document.getElementById('sheetImg');
   var sheetName = document.getElementById('sheetName');
@@ -832,11 +862,8 @@
   var cartCount = 0;
   var toastTimer = null;
   var hintShown = false;
-  var zoom = { open: false, mode: 'piece', scale: 1, tx: 0, ty: 0 };
-  var zoomStored = null;
-  var zPointers = new Map();
-  var zPan = null;
-  var zPinch = null;
+  var zoom = { open: false, mode: 'piece' };
+  var fabricTimer = null;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(id) { for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i]; return null; }
@@ -1049,7 +1076,7 @@
   function resetFlips() {
     for (var id in items) {
       var el = items[id].el;
-      el.classList.remove('flipped', 'fabric', 'zooming', 'zpanning', 'is-hover');
+      el.classList.remove('flipped', 'fabric', 'fabric-entering', 'zooming', 'is-hover');
       el.style.removeProperty('--sx');
       el.style.removeProperty('--srot');
       el.style.removeProperty('--zm');
@@ -1058,24 +1085,23 @@
     }
   }
 
-  function updateFlipBtn() {
+  function updateZoomUi() {
     var it = pulledId ? items[pulledId] : null;
-    var flipped = !!(it && it.el.classList.contains('flipped'));
-    var fabric = !!(it && it.el.classList.contains('fabric'));
-    zoomFlip.textContent = flipped ? 'Voir le devant' : 'Voir le dos';
-    zoomFlip.disabled = !zoom.open || fabric;
-    zoomFabric.textContent = fabric ? 'Voir la pièce' : 'Voir la matière';
-    zoomCaption.textContent = fabric
-      ? ((it.g.fabric || '') + ' — exemple')
-      : (zoom.open ? 'Molette ou pincement pour zoomer · glissez pour vous déplacer' : '');
+    var fabric = !!(it && zoom.open && it.el.classList.contains('fabric'));
+    if (fabric) {
+      fabricChipText.textContent = it.g.fabric || '';
+      fabricChip.hidden = false;
+    } else {
+      fabricChip.hidden = true;
+    }
+    zoomCaption.textContent = zoom.open ? 'Touchez pour revenir' : '';
   }
 
   function toggleFlip() {
     if (!pulledId || !items[pulledId]) return;
     if (items[pulledId].el.classList.contains('fabric')) return;
     items[pulledId].el.classList.toggle('flipped');
-    updateFlipBtn();
-    if (zoom.open) setZoom(zoom.scale, zoom.tx, zoom.ty);
+    updateZoomUi();
     placePieceTools();
   }
 
@@ -1093,205 +1119,64 @@
   swapNext.addEventListener('click', function () { swapGarment(1); });
 
   /* ---------- zoom / matière, dans la boutique ---------- */
-  function zoomFrame() {
-    return { left: 0, top: 70, right: view.vw, bottom: view.vh - 82 };
-  }
-
-  function clampZoomPan() {
-    if (!pulledId || !items[pulledId]) return;
-    var it = items[pulledId], hero = it.hero;
-    if (!hero) return;
-    var fabric = it.el.classList.contains('fabric');
-    var back = it.el.classList.contains('flipped');
-    var aspect = fabric ? 1 : (back ? hero.aspectBack : hero.aspectFront);
-    var w = hero.height * aspect;
-    var h = hero.height;
-    var f = zoomFrame();
-    var bw = w * zoom.scale, bh = h * zoom.scale;
-    var zxMin, zxMax, zyMin, zyMax;
-    if (bw >= (f.right - f.left)) {
-      zxMax = f.left - hero.cx + bw / 2;
-      zxMin = f.right - hero.cx - bw / 2;
-    } else {
-      zxMin = zxMax = (f.left + f.right) / 2 - hero.cx;
-    }
-    if (bh >= (f.bottom - f.top)) {
-      zyMax = f.top - hero.top;
-      zyMin = f.bottom - hero.top - bh;
-    } else {
-      zyMin = zyMax = (f.top + f.bottom) / 2 - (hero.top + bh / 2);
-    }
-    zoom.tx = clamp(zoom.tx, zxMin, zxMax);
-    zoom.ty = clamp(zoom.ty, zyMin, zyMax);
-  }
-
-  function applyZoom() {
-    var el = pulledId ? items[pulledId].el : null;
-    if (el) {
-      el.style.setProperty('--zm', zoom.scale.toFixed(3));
-      el.style.setProperty('--zx', zoom.tx.toFixed(1) + 'px');
-      el.style.setProperty('--zy', zoom.ty.toFixed(1) + 'px');
-    }
-    zoomPct.textContent = Math.round(zoom.scale * 100) + ' %';
-  }
-
-  function setZoom(scale, tx, ty) {
-    zoom.scale = clamp(scale, 1, 4);
-    if (zoom.scale <= 1.002) {
-      zoom.scale = 1;
-      zoom.tx = 0;
-      zoom.ty = 0;
-    } else {
-      if (typeof tx === 'number') zoom.tx = tx;
-      if (typeof ty === 'number') zoom.ty = ty;
-      clampZoomPan();
-    }
-    applyZoom();
-  }
-
-  function zoomBy(factor) { setZoom(zoom.scale * factor, zoom.tx, zoom.ty); }
+  function zoomLevel() { return view.vw < 760 ? 1.45 : 1.6; }
 
   function openZoom(mode) {
     if (!pulledId || !items[pulledId]) return;
     if (zoom.open) { closeZoom(); return; }
     var fabric = mode === 'fabric';
+    var el = items[pulledId].el;
+    closeSheet();
+    toast.classList.remove('show');
     zoom.open = true;
     zoom.mode = fabric ? 'fabric' : 'piece';
-    zoomStored = null;
     shop.classList.add('zooming');
     document.body.classList.add('zooming');
     zoomHud.setAttribute('aria-hidden', 'false');
-    var el = items[pulledId].el;
     el.classList.add('zooming');
-    if (fabric) el.classList.add('fabric');
-    else el.classList.remove('fabric');
     resetParallax();
-    updateFlipBtn();
-    setZoom(view.vw < 760 ? 1.45 : 1.6, 0, 0);
+    el.style.setProperty('--zm', zoomLevel().toFixed(3));
+    if (fabric) {
+      el.classList.add('fabric', 'fabric-entering');
+      clearTimeout(fabricTimer);
+      fabricTimer = setTimeout(function () {
+        el.classList.remove('fabric-entering');
+        fabricTimer = null;
+      }, 1050);
+    } else {
+      el.classList.remove('fabric', 'fabric-entering');
+    }
+    updateZoomUi();
   }
 
   function closeZoom() {
     if (!zoom.open) return;
     zoom.open = false;
     zoom.mode = 'piece';
-    zoomStored = null;
-    zoom.scale = 1;
-    zoom.tx = 0;
-    zoom.ty = 0;
+    clearTimeout(fabricTimer);
+    fabricTimer = null;
     shop.classList.remove('zooming');
     document.body.classList.remove('zooming');
     zoomHud.setAttribute('aria-hidden', 'true');
     var el = pulledId ? items[pulledId].el : null;
     if (el) {
-      el.classList.remove('zooming', 'zpanning', 'fabric');
+      el.classList.remove('zooming', 'fabric', 'fabric-entering');
       el.style.removeProperty('--zm');
       el.style.removeProperty('--zx');
       el.style.removeProperty('--zy');
       el.style.removeProperty('--sx');
       el.style.removeProperty('--srot');
     }
-    zPointers.clear();
-    zPan = null;
-    zPinch = null;
-    zoomCatcher.classList.remove('panning');
-    applyZoom();
-    updateFlipBtn();
+    updateZoomUi();
     placePieceTools();
   }
 
-  function toggleZoomFabric() {
-    if (!zoom.open || !pulledId) return;
-    var el = items[pulledId].el;
-    if (el.classList.contains('fabric')) {
-      el.classList.remove('fabric');
-      zoom.mode = 'piece';
-      if (zoomStored) setZoom(zoomStored.scale, zoomStored.tx, zoomStored.ty);
-      else setZoom(1, 0, 0);
-      zoomStored = null;
-    } else {
-      zoomStored = { scale: zoom.scale, tx: zoom.tx, ty: zoom.ty };
-      el.classList.add('fabric');
-      zoom.mode = 'fabric';
-      setZoom(1, 0, 0);
-    }
-    updateFlipBtn();
-  }
+  zoomCatcher.addEventListener('click', function () {
+    if (zoom.open) closeZoom();
+  });
 
   toolZoom.addEventListener('click', function () { openZoom('piece'); });
   toolFabric.addEventListener('click', function () { openZoom('fabric'); });
-  zoomClose.addEventListener('click', closeZoom);
-  zoomIn.addEventListener('click', function () { zoomBy(1.35); });
-  zoomOut.addEventListener('click', function () { zoomBy(1 / 1.35); });
-  zoomReset.addEventListener('click', function () { setZoom(1, 0, 0); });
-  zoomFabric.addEventListener('click', toggleZoomFabric);
-  zoomFlip.addEventListener('click', function () {
-    if (!zoom.open) return;
-    toggleFlip();
-  });
-
-  shop.addEventListener('wheel', function (e) {
-    if (!zoom.open) return;
-    e.preventDefault();
-    zoomBy(clamp(Math.exp(-e.deltaY * 0.0015), 0.7, 1.4));
-  }, { passive: false });
-
-  zoomCatcher.addEventListener('dblclick', function () {
-    if (!zoom.open) return;
-    if (zoom.scale > 1.01) setZoom(1, 0, 0);
-    else setZoom(2, 0, 0);
-  });
-
-  zoomCatcher.addEventListener('pointerdown', function (e) {
-    if (!zoom.open) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    zPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    try { zoomCatcher.setPointerCapture(e.pointerId); } catch (err) {}
-    var el = pulledId ? items[pulledId].el : null;
-    if (zPointers.size === 1) {
-      zPan = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, tx0: zoom.tx, ty0: zoom.ty };
-      zoomCatcher.classList.add('panning');
-      if (el) el.classList.add('zpanning');
-    } else if (zPointers.size === 2) {
-      zPan = null;
-      if (el) el.classList.remove('zpanning');
-      var pts = [];
-      zPointers.forEach(function (v) { pts.push(v); });
-      zPinch = { d0: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, s0: zoom.scale };
-    }
-  });
-
-  zoomCatcher.addEventListener('pointermove', function (e) {
-    if (!zPointers.has(e.pointerId)) return;
-    zPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (zPointers.size === 2 && zPinch) {
-      var pts = [];
-      zPointers.forEach(function (v) { pts.push(v); });
-      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      var s = clamp(zPinch.s0 * (d / zPinch.d0), 1, 4);
-      setZoom(s, zoom.tx, zoom.ty);
-    } else if (zPan && e.pointerId === zPan.pid) {
-      var dx = e.clientX - zPan.x0, dy = e.clientY - zPan.y0;
-      setZoom(zoom.scale, zPan.tx0 + dx, zPan.ty0 + dy);
-    }
-  });
-
-  function endZoomPointer(e) {
-    if (!zPointers.has(e.pointerId)) return;
-    zPointers.delete(e.pointerId);
-    if (zPointers.size < 2) zPinch = null;
-    if (zPointers.size === 0) {
-      zPan = null;
-      zoomCatcher.classList.remove('panning');
-      var el2 = pulledId ? items[pulledId].el : null;
-      if (el2) el2.classList.remove('zpanning');
-    } else if (zPointers.size === 1) {
-      var id = zPointers.keys().next().value;
-      var p = zPointers.get(id);
-      zPan = { pid: id, x0: p.x, y0: p.y, tx0: zoom.tx, ty0: zoom.ty };
-    }
-  }
-  zoomCatcher.addEventListener('pointerup', endZoomPointer);
-  zoomCatcher.addEventListener('pointercancel', endZoomPointer);
 
   function openSheet() {
     if (!pulledId) return;
@@ -1323,7 +1208,7 @@
     pulledId = id;
     resetParallax();
     fillSheet(it.g);
-    updateFlipBtn();
+    updateZoomUi();
     placePieceTools();
     if (!hintShown) {
       hintShown = true;
@@ -1339,7 +1224,7 @@
     }
     pulledId = null;
     resetFlips();
-    updateFlipBtn();
+    updateZoomUi();
     itemsEl.classList.remove('has-active');
     shop.classList.remove('has-active');
     closeSheet();
@@ -1538,10 +1423,7 @@
       return;
     }
     if (zoom.open) {
-      if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.3); }
-      else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(1 / 1.3); }
-      else if (e.key === '0') { e.preventDefault(); setZoom(1, 0, 0); }
-      else if (e.key === 'r' || e.key === 'R') toggleFlip();
+      if (e.key === 'r' || e.key === 'R') toggleFlip();
       return;
     }
     if (!pulledId || modal.classList.contains('open')) return;
