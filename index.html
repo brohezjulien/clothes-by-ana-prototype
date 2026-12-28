@@ -416,6 +416,95 @@
     font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;
   }
 
+  /* ---------- zoom / matière ---------- */
+  .zoomview{
+    position:fixed;inset:0;z-index:100;
+    display:flex;flex-direction:column;
+    background:#f4eee4;
+    opacity:0;visibility:hidden;
+    transition:opacity .3s ease, visibility .3s ease;
+  }
+  .zoomview.open{opacity:1;visibility:visible}
+  .zoom-head{
+    position:absolute;top:22px;left:clamp(18px,4vw,44px);z-index:2;
+    max-width:calc(100% - 120px);
+  }
+  .zoom-head h2{
+    margin:5px 0 0;
+    font-family:var(--serif);font-weight:500;
+    font-size:clamp(24px,2.6vw,36px);line-height:1.05;letter-spacing:-.01em;
+  }
+  .zoom-hint{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+  .zoom-close{
+    position:absolute;top:18px;right:clamp(18px,4vw,44px);z-index:4;
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(251,247,240,.92);
+    font-size:22px;line-height:1;cursor:pointer;
+  }
+  .zoom-stage{
+    position:relative;flex:1;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;
+    padding:100px 24px 110px;
+    overflow:hidden;
+    touch-action:none;
+    cursor:grab;
+    user-select:none;-webkit-user-select:none;
+  }
+  .zoom-stage.panning{cursor:grabbing}
+  .zoom-media{
+    display:flex;align-items:center;justify-content:center;
+    transform-origin:50% 50%;
+    transition:transform .18s ease-out;
+    will-change:transform;
+  }
+  .zoom-media.panning{transition:none}
+  .zoom-media img{
+    max-width:min(72vw, 660px);
+    max-height:calc(100dvh - 240px);
+    width:auto;height:auto;
+    pointer-events:none;
+    filter:drop-shadow(0 22px 30px rgba(49,33,18,.22));
+    -webkit-user-drag:none;
+  }
+  .zoom-media.fabric img{
+    width:min(64vw, 640px);height:auto;max-height:calc(100dvh - 240px);
+    object-fit:cover;aspect-ratio:1/1;border-radius:16px;
+    filter:drop-shadow(0 22px 30px rgba(49,33,18,.18));
+  }
+  .zoom-caption{
+    margin:0;max-width:56ch;text-align:center;
+    font-size:13.5px;color:var(--muted);line-height:1.5;
+  }
+  .zoom-caption:empty{display:none}
+  .zoom-bar{
+    position:absolute;left:50%;bottom:24px;z-index:3;
+    transform:translateX(-50%);
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+    width:max-content;max-width:calc(100% - 24px);
+    padding:8px 12px;
+    border-radius:22px;border:1px solid var(--line);
+    background:rgba(251,247,240,.92);
+    backdrop-filter:blur(12px);
+    box-shadow:0 14px 34px rgba(30,20,10,.16);
+  }
+  .zoom-btn{
+    width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line);background:none;cursor:pointer;
+    display:grid;place-items:center;font-size:18px;line-height:1;
+  }
+  .zoom-btn:hover{background:var(--paper-2)}
+  .zoom-pct{min-width:52px;text-align:center;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+  .zoom-divider{width:1px;height:22px;background:var(--line);margin:0 4px}
+  .zoom-text-btn{
+    border:0;background:none;cursor:pointer;
+    padding:8px 11px;border-radius:999px;
+    font-size:12.5px;color:var(--ink);white-space:nowrap;
+  }
+  .zoom-text-btn:hover{background:var(--paper-2)}
+  .zoom-text-btn[disabled]{opacity:.35;cursor:default}
+  .zoom-text-btn[disabled]:hover{background:none}
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed;left:50%;bottom:26px;z-index:95;
@@ -474,6 +563,17 @@
     .swap-btn:hover{transform:scale(1.05)}
     .swap-prev{left:12px}
     .swap-next{right:12px}
+    .zoom-head{top:12px;left:16px;right:58px;max-width:none}
+    .zoom-head h2{font-size:22px}
+    .zoom-hint{font-size:10.5px;margin-top:5px}
+    .zoom-close{top:10px;right:12px;width:38px;height:38px;font-size:20px}
+    .zoom-stage{padding:88px 12px 128px;gap:10px}
+    .zoom-media img{max-width:92vw;max-height:calc(100dvh - 260px)}
+    .zoom-media.fabric img{width:86vw;max-height:none}
+    .zoom-bar{bottom:12px;gap:3px;padding:6px 8px;border-radius:18px}
+    .zoom-btn{width:32px;height:32px;font-size:16px}
+    .zoom-pct{min-width:44px;font-size:12px}
+    .zoom-text-btn{font-size:11.5px;padding:7px 8px}
     .sheet{
       top:auto;bottom:0;left:0;right:0;
       width:100%;height:auto;max-height:86dvh;
@@ -551,6 +651,7 @@
   <div class="sheet-head">
     <span class="eyebrow">Tirée du portant</span>
     <div class="sheet-tools">
+      <button class="flip-btn" id="zoomBtn" type="button">Zoom</button>
       <button class="flip-btn" id="flipBtn" type="button">Voir le dos</button>
       <button class="icon-btn" id="sheetClose" type="button" aria-label="Reposer la pièce">×</button>
     </div>
@@ -589,6 +690,30 @@
   </div>
 </div>
 
+<div class="zoomview" id="zoomView" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Zoom sur la pièce">
+  <div class="zoom-head">
+    <p class="eyebrow" id="zoomEyebrow">Zoom</p>
+    <h2 id="zoomTitle"></h2>
+    <p class="zoom-hint">Molette ou pincement pour zoomer · glisser pour se déplacer</p>
+  </div>
+  <button class="zoom-close" id="zoomClose" type="button" aria-label="Fermer le zoom">×</button>
+  <div class="zoom-stage" id="zoomStage">
+    <div class="zoom-media" id="zoomMedia">
+      <img id="zoomImg" alt="" draggable="false">
+    </div>
+    <p class="zoom-caption" id="zoomCaption"></p>
+  </div>
+  <div class="zoom-bar">
+    <button class="zoom-btn" id="zoomOut" type="button" aria-label="Zoom arrière">−</button>
+    <span class="zoom-pct" id="zoomPct">100 %</span>
+    <button class="zoom-btn" id="zoomIn" type="button" aria-label="Zoom avant">+</button>
+    <span class="zoom-divider" aria-hidden="true"></span>
+    <button class="zoom-text-btn" id="zoomFabric" type="button">Voir la matière</button>
+    <button class="zoom-text-btn" id="zoomFlip" type="button">Voir le dos</button>
+    <button class="zoom-text-btn" id="zoomReset" type="button">Recentrer</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -602,35 +727,45 @@
   var GARMENTS = [
     {
       id: 'robe-fleurie', name: 'Robe fleurie', price: '135 €', color: 'Rose & ivoire',
-      img: 'assets/robe-fleurie.webp', imgBack: 'assets/robe-fleurie-dos.webp', sizes: ['XS', 'S', 'M', 'L'],
+      img: 'assets/robe-fleurie.webp', imgBack: 'assets/robe-fleurie-dos.webp',
+      imgFabric: 'assets/matiere-robe-fleurie.webp', fabric: 'Coton léger, imprimé fleuri. Doux, fluide, respirant.',
+      sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Une robe midi à fleurs, volants discrets et taille élastiquée. Douce, légère, à porter dès les beaux jours.',
       note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »',
       x: 0.075, h: 0.330
     },
     {
       id: 'blouse-blanche', name: 'Blouse blanche', price: '85 €', color: 'Blanc cassé',
-      img: 'assets/blouse-blanche.webp', imgBack: 'assets/blouse-blanche-dos.webp', sizes: ['S', 'M', 'L'],
+      img: 'assets/blouse-blanche.webp', imgBack: 'assets/blouse-blanche-dos.webp',
+      imgFabric: 'assets/matiere-blouse-blanche.webp', fabric: 'Coton voile et dentelle fine. Léger et délicat.',
+      sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
       note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »',
       x: 0.135, h: 0.250
     },
     {
       id: 'cardigan-maille', name: 'Cardigan en maille', price: '125 €', color: 'Écru',
-      img: 'assets/cardigan-maille.webp', imgBack: 'assets/cardigan-maille-dos.webp', sizes: ['S', 'M', 'L'],
+      img: 'assets/cardigan-maille.webp', imgBack: 'assets/cardigan-maille-dos.webp',
+      imgFabric: 'assets/matiere-cardigan-maille.webp', fabric: 'Grosse maille torsadée. Chaude et douce.',
+      sizes: ['S', 'M', 'L'],
       desc: 'Grosse maille torsadée, boutons bois, coupe droite. Le compagnon des matins frais.',
       note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »',
       x: 0.215, h: 0.210
     },
     {
       id: 'pantalon-fluide', name: 'Pantalon fluide', price: '110 €', color: 'Beige sable',
-      img: 'assets/pantalon-fluide.webp', imgBack: 'assets/pantalon-fluide-dos.webp', sizes: ['34', '36', '38', '40'],
+      img: 'assets/pantalon-fluide.webp', imgBack: 'assets/pantalon-fluide-dos.webp',
+      imgFabric: 'assets/matiere-pantalon-fluide.webp', fabric: 'Tissu tissé beige, toucher sec et fluide.',
+      sizes: ['34', '36', '38', '40'],
       desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
       note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »',
       x: 0.295, h: 0.190
     },
     {
       id: 'jupe-plissee', name: 'Jupe plissée', price: '95 €', color: 'Caramel',
-      img: 'assets/jupe-plissee.webp', imgBack: 'assets/jupe-plissee-dos.webp', sizes: ['XS', 'S', 'M', 'L'],
+      img: 'assets/jupe-plissee.webp', imgBack: 'assets/jupe-plissee-dos.webp',
+      imgFabric: 'assets/matiere-jupe-plissee.webp', fabric: 'Satin plissé. Brillant, souple, très fluide.',
+      sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Satin plissé, taille élastiquée et tombé midi. Elle fait bouger une tenue très simple.',
       note: 'Ana : « Le caramel, cette année on en met partout. »',
       x: 0.355, h: 0.160
@@ -659,6 +794,21 @@
   var flipBtn = document.getElementById('flipBtn');
   var swapPrev = document.getElementById('swapPrev');
   var swapNext = document.getElementById('swapNext');
+  var zoomBtn = document.getElementById('zoomBtn');
+  var zoomView = document.getElementById('zoomView');
+  var zoomStage = document.getElementById('zoomStage');
+  var zoomMedia = document.getElementById('zoomMedia');
+  var zoomImg = document.getElementById('zoomImg');
+  var zoomTitle = document.getElementById('zoomTitle');
+  var zoomEyebrow = document.getElementById('zoomEyebrow');
+  var zoomCaption = document.getElementById('zoomCaption');
+  var zoomPct = document.getElementById('zoomPct');
+  var zoomClose = document.getElementById('zoomClose');
+  var zoomIn = document.getElementById('zoomIn');
+  var zoomOut = document.getElementById('zoomOut');
+  var zoomReset = document.getElementById('zoomReset');
+  var zoomFabric = document.getElementById('zoomFabric');
+  var zoomFlip = document.getElementById('zoomFlip');
 
   var sheetImg = document.getElementById('sheetImg');
   var sheetName = document.getElementById('sheetName');
@@ -676,6 +826,10 @@
   var cartCount = 0;
   var toastTimer = null;
   var hintShown = false;
+  var zoom = { open: false, mode: 'piece', scale: 1, tx: 0, ty: 0 };
+  var zPointers = new Map();
+  var zPan = null;
+  var zPinch = null;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(id) { for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i]; return null; }
@@ -878,9 +1032,169 @@
   swapPrev.addEventListener('click', function () { swapGarment(-1); });
   swapNext.addEventListener('click', function () { swapGarment(1); });
 
+  /* ---------- zoom / matière ---------- */
+  function applyZoom() {
+    zoomMedia.style.transform =
+      'translate(' + zoom.tx.toFixed(1) + 'px,' + zoom.ty.toFixed(1) + 'px) scale(' + zoom.scale.toFixed(3) + ')';
+    zoomPct.textContent = Math.round(zoom.scale * 100) + ' %';
+  }
+
+  function clampZoomPan() {
+    var maxTx = (zoom.scale - 1) * zoomImg.clientWidth / 2;
+    var maxTy = (zoom.scale - 1) * zoomImg.clientHeight / 2;
+    zoom.tx = maxTx > 0 ? clamp(zoom.tx, -maxTx, maxTx) : 0;
+    zoom.ty = maxTy > 0 ? clamp(zoom.ty, -maxTy, maxTy) : 0;
+  }
+
+  function setZoom(scale, tx, ty) {
+    zoom.scale = clamp(scale, 1, 4);
+    if (zoom.scale <= 1.002) {
+      zoom.scale = 1; zoom.tx = 0; zoom.ty = 0;
+    } else {
+      if (typeof tx === 'number') zoom.tx = tx;
+      if (typeof ty === 'number') zoom.ty = ty;
+      clampZoomPan();
+    }
+    applyZoom();
+  }
+
+  function zoomBy(factor) { setZoom(zoom.scale * factor, zoom.tx, zoom.ty); }
+
+  function syncZoomImage() {
+    if (!pulledId || !items[pulledId]) return;
+    var it = items[pulledId], g = it.g;
+    zoomTitle.textContent = g.name;
+    if (zoom.mode === 'fabric') {
+      zoomImg.src = g.imgFabric;
+      zoomImg.alt = 'Matière — ' + g.name;
+      zoomEyebrow.textContent = 'La matière';
+      zoomCaption.textContent = (g.fabric || '') + ' — exemple';
+      zoomMedia.classList.add('fabric');
+      zoomFlip.disabled = true;
+      zoomFabric.textContent = 'Voir la pièce';
+    } else {
+      var back = it.el.classList.contains('flipped');
+      zoomImg.src = back ? g.imgBack : g.img;
+      zoomImg.alt = g.name + (back ? ' — vue de dos' : '');
+      zoomEyebrow.textContent = back ? 'Vue de dos' : 'Zoom';
+      zoomCaption.textContent = '';
+      zoomMedia.classList.remove('fabric');
+      zoomFlip.disabled = false;
+      zoomFlip.textContent = back ? 'Voir le devant' : 'Voir le dos';
+      zoomFabric.textContent = 'Voir la matière';
+    }
+    applyZoom();
+  }
+
+  function openZoom() {
+    if (!pulledId || !items[pulledId]) return;
+    zoom.open = true;
+    zoom.mode = 'piece';
+    zoomView.classList.add('open');
+    zoomView.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    setZoom(1, 0, 0);
+    syncZoomImage();
+  }
+
+  function closeZoom() {
+    if (!zoom.open) return;
+    zoom.open = false;
+    zoomView.classList.remove('open');
+    zoomView.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+  }
+
+  function toggleZoomFabric() {
+    if (!zoom.open) return;
+    zoom.mode = zoom.mode === 'fabric' ? 'piece' : 'fabric';
+    setZoom(1, 0, 0);
+    syncZoomImage();
+  }
+
+  zoomImg.addEventListener('load', function () { clampZoomPan(); applyZoom(); });
+  zoomBtn.addEventListener('click', openZoom);
+  zoomClose.addEventListener('click', closeZoom);
+  zoomIn.addEventListener('click', function () { zoomBy(1.35); });
+  zoomOut.addEventListener('click', function () { zoomBy(1 / 1.35); });
+  zoomReset.addEventListener('click', function () { setZoom(1, 0, 0); });
+  zoomFabric.addEventListener('click', toggleZoomFabric);
+  zoomFlip.addEventListener('click', function () {
+    if (!zoom.open || zoom.mode === 'fabric') return;
+    toggleFlip();
+    syncZoomImage();
+  });
+
+  zoomStage.addEventListener('wheel', function (e) {
+    if (!zoom.open) return;
+    e.preventDefault();
+    var factor = Math.exp(-e.deltaY * 0.0015);
+    zoomBy(clamp(factor, 0.7, 1.4));
+  }, { passive: false });
+
+  zoomStage.addEventListener('dblclick', function (e) {
+    if (!zoom.open) return;
+    if (e.target.closest && e.target.closest('button')) return;
+    if (zoom.scale > 1.01) setZoom(1, 0, 0);
+    else setZoom(2, 0, 0);
+  });
+
+  zoomStage.addEventListener('pointerdown', function (e) {
+    if (!zoom.open) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    zPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { zoomStage.setPointerCapture(e.pointerId); } catch (err) {}
+    if (zPointers.size === 1) {
+      zPan = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, tx0: zoom.tx, ty0: zoom.ty };
+      zoomMedia.classList.add('panning');
+      zoomStage.classList.add('panning');
+    } else if (zPointers.size === 2) {
+      zPan = null;
+      var pts = [];
+      zPointers.forEach(function (v) { pts.push(v); });
+      zPinch = {
+        d0: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+        s0: zoom.scale
+      };
+    }
+  });
+
+  zoomStage.addEventListener('pointermove', function (e) {
+    if (!zPointers.has(e.pointerId)) return;
+    zPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (zPointers.size === 2 && zPinch) {
+      var pts = [];
+      zPointers.forEach(function (v) { pts.push(v); });
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      var s = clamp(zPinch.s0 * (d / zPinch.d0), 1, 4);
+      setZoom(s, zoom.tx, zoom.ty);
+    } else if (zPan && e.pointerId === zPan.pid) {
+      var dx = e.clientX - zPan.x0, dy = e.clientY - zPan.y0;
+      setZoom(zoom.scale, zPan.tx0 + dx, zPan.ty0 + dy);
+    }
+  });
+
+  function endZoomPointer(e) {
+    if (!zPointers.has(e.pointerId)) return;
+    zPointers.delete(e.pointerId);
+    if (zPointers.size < 2) zPinch = null;
+    if (zPointers.size === 0) {
+      zPan = null;
+      zoomMedia.classList.remove('panning');
+      zoomStage.classList.remove('panning');
+    } else if (zPointers.size === 1) {
+      var id = zPointers.keys().next().value;
+      var p = zPointers.get(id);
+      zPan = { pid: id, x0: p.x, y0: p.y, tx0: zoom.tx, ty0: zoom.ty };
+    }
+  }
+  zoomStage.addEventListener('pointerup', endZoomPointer);
+  zoomStage.addEventListener('pointercancel', endZoomPointer);
+
   function openGarment(id) {
     var it = items[id];
     if (!it) return;
+    if (zoom.open) closeZoom();
     if (pulledId && pulledId !== id && items[pulledId]) {
       items[pulledId].el.classList.remove('is-out');
       items[pulledId].el.style.removeProperty('--p');
@@ -905,6 +1219,7 @@
   }
 
   function closeGarment() {
+    if (zoom.open) closeZoom();
     if (pulledId && items[pulledId]) {
       items[pulledId].el.classList.remove('is-out');
       items[pulledId].el.style.removeProperty('--p');
@@ -992,6 +1307,12 @@
       if (art.classList.contains('is-out')) toggleFlip();
       else openGarment(art.dataset.id);
     }
+  });
+
+  itemsEl.addEventListener('dblclick', function (e) {
+    var art = e.target.closest ? e.target.closest('.garment') : null;
+    if (!art || !art.classList.contains('is-out') || pulledId !== art.dataset.id) return;
+    openZoom();
   });
 
   /* ---------- se promener dans la boutique (glisser le décor) ---------- */
@@ -1096,8 +1417,19 @@
   /* ---------- clavier ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (modal.classList.contains('open')) closeModal();
+      if (zoom.open) closeZoom();
+      else if (modal.classList.contains('open')) closeModal();
       else if (pulledId) closeGarment();
+      return;
+    }
+    if (zoom.open) {
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.3); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(1 / 1.3); }
+      else if (e.key === '0') { e.preventDefault(); setZoom(1, 0, 0); }
+      else if ((e.key === 'r' || e.key === 'R') && zoom.mode !== 'fabric') {
+        toggleFlip();
+        syncZoomImage();
+      }
       return;
     }
     if (!pulledId || modal.classList.contains('open')) return;
