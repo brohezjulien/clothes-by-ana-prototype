@@ -1658,6 +1658,141 @@
     .focus-btn{font-size:8px}
   }
 
+  /* ================= boutique v5 — la pièce et ses actions autour ================= */
+  .piece-hud{
+    position:fixed;inset:0;z-index:80;pointer-events:none;
+    opacity:0;visibility:hidden;
+    transition:opacity .3s ease, visibility 0s linear .32s;
+    --pad:clamp(20px,3vw,48px);
+    --gt:80px;--gx:420px;--gxr:860px;--gb:740px;--gw:440px;--gh:660px;--gc:640px;
+    --hud-act:300px;--hud-colors:90px;--hud-sizes:756px;
+    --hud-colors-m:200px;--hud-sizes-m:350px;
+  }
+  .piece-hud.open{opacity:1;visibility:visible;transition:opacity .3s ease .04s, visibility 0s}
+  .piece-hud .eyebrow{display:block;color:var(--cream-faint)}
+  .hud-close{
+    position:absolute;top:calc(var(--header-h,74px) + 8px);right:clamp(18px,3vw,40px);
+    width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--cream);
+    font-size:26px;line-height:1;padding:4px 2px;pointer-events:auto;z-index:3;
+  }
+  .hud-close:hover{color:#fff}
+  .hud-text{display:contents}
+  .hud-head{
+    position:absolute;left:var(--pad);top:calc(var(--gt) + 6px);
+    width:calc(var(--gx) - var(--pad) - 46px);
+    text-align:right;pointer-events:none;
+  }
+  .hud-head h2{
+    margin:8px 0 0;font-family:var(--serif);font-weight:400;
+    font-size:clamp(30px,2.9vw,42px);line-height:.98;letter-spacing:-.02em;color:var(--cream);
+  }
+  .hud-meta{display:flex;justify-content:flex-end;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0}
+  .hud-meta .price{margin:0;font-size:15px;color:var(--cream)}
+  .hud-meta .color{margin:0;font-size:10.5px;letter-spacing:.09em;color:var(--cream-faint)}
+  .hud-desc,.hud-note{
+    position:absolute;left:var(--pad);
+    width:calc(var(--gx) - var(--pad) - 46px);text-align:right;pointer-events:none;
+  }
+  .hud-desc{top:var(--hud-desc);margin:0;font-size:12.5px;line-height:1.55;color:var(--cream-soft)}
+  .hud-note{
+    top:var(--hud-note);margin:0;padding:0 14px 0 0;border:0;border-right:1px solid var(--copper);
+    border-radius:0;background:none;color:var(--cream);
+    font-family:var(--serif);font-style:italic;font-weight:400;font-size:15px;line-height:1.4;
+  }
+  .hud-note::after{
+    content:"";position:absolute;right:-24px;top:50%;width:24px;height:1px;background:var(--cream-line);
+  }
+  .hud-colors,.hud-sizes{
+    position:absolute;display:flex;gap:9px;pointer-events:auto;align-items:flex-start;
+  }
+  .hud-colors{left:calc(var(--gxr) + 44px);top:var(--hud-colors);flex-direction:column}
+  .hud-sizes{left:var(--gc);top:var(--hud-sizes);transform:translateX(-50%);flex-direction:column;align-items:center}
+  .piece-hud .lab{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cream-faint)}
+  .hud-colors .swatches{display:flex;gap:10px}
+  .hud-sizes .size-row{display:flex;gap:16px}
+  .hud-actions{
+    position:absolute;left:calc(var(--gxr) + 44px);top:var(--hud-act);
+    display:flex;flex-direction:column;align-items:flex-start;gap:14px;pointer-events:auto;
+  }
+  .hud-add{
+    position:relative;width:154px;height:154px;padding:20px;border-radius:50%;
+    border:1px solid var(--cream);background:transparent;color:var(--cream);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;line-height:1.5;
+    cursor:pointer;text-align:center;
+    transition:background .25s ease,color .25s ease,transform .25s ease;
+  }
+  .hud-add::after{
+    content:"";position:absolute;right:100%;top:50%;width:44px;height:1px;
+    background:var(--cream-line);pointer-events:none;
+  }
+  .hud-add svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .hud-add:hover,.hud-add.is-added{background:var(--cream);color:var(--night);transform:scale(1.03)}
+  .hud-add:focus-visible{outline:1px solid var(--cream);outline-offset:5px}
+  .hud-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .hud-views{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:6px}
+  .hud-views .chip-btn{
+    padding:2px 0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;
+    color:var(--cream-faint);font-size:9px;letter-spacing:.13em;text-transform:uppercase;text-align:left;
+  }
+  .hud-views .chip-btn:hover{color:var(--cream);border-color:var(--cream-line);background:none}
+  .hud-fine{
+    position:absolute;left:var(--pad);bottom:22px;margin:0;pointer-events:none;
+    color:var(--cream-faint);font-size:9px;letter-spacing:.06em;
+  }
+  body.zooming .piece-hud{opacity:0;visibility:hidden;pointer-events:none}
+
+  /* sur téléphone et tablette : le texte en haut, la pièce au centre, les actions en bas */
+  @media (max-width:900px){
+    .hud-close{top:calc(var(--header-h,62px) + 30px);right:20px;font-size:24px}
+    .hud-text{
+      display:block;position:absolute;left:22px;right:58px;
+      top:calc(var(--header-h,62px) + 28px);pointer-events:none;
+    }
+    .hud-head{position:static;left:auto;top:auto;width:auto;text-align:left}
+    .hud-text .eyebrow{display:none}
+    .hud-head h2{margin:0;font-size:clamp(27px,7.4vw,34px);line-height:1.02}
+    .hud-meta{justify-content:flex-start;margin-top:6px}
+    .hud-meta .price{font-size:13.5px}
+    .hud-meta .color{font-size:9.5px}
+    .hud-desc,.hud-note{position:static;width:auto;top:auto;left:auto;text-align:left}
+    .hud-desc{margin:9px 0 0;font-size:11px;line-height:1.45}
+    .hud-note{
+      margin:8px 0 0;padding:0 0 0 12px;border-right:0;border-left:1px solid var(--copper);
+      font-size:13px;line-height:1.35;
+    }
+    .hud-note::after{display:none}
+    .hud-colors{left:calc(var(--gxr) + 8px);top:var(--hud-colors-m);flex-direction:row;gap:6px}
+    .hud-sizes{
+      left:auto;right:calc(100vw - var(--gx) + 8px);top:var(--hud-sizes-m);
+      transform:none;flex-direction:row;gap:6px;align-items:flex-start;
+    }
+    .piece-hud .hud-colors .lab,.piece-hud .hud-sizes .lab{
+      writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;letter-spacing:.15em;
+    }
+    .hud-colors .swatches{flex-direction:column;gap:8px}
+    .hud-colors .swatch{width:22px;height:22px}
+    .hud-sizes .size-row{flex-direction:column;gap:4px;align-items:center}
+    .hud-sizes .size{padding:2px 2px;font-size:12px;min-width:28px;text-align:center}
+    .hud-actions{
+      left:50%;right:auto;top:calc(var(--gb) + 14px);bottom:auto;transform:translateX(-50%);
+      align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);
+    }
+    .hud-add{width:112px;height:112px;padding:12px;font-size:8.5px;gap:5px;letter-spacing:.14em}
+    .hud-add::after{display:none}
+    .hud-add svg{width:15px;height:15px}
+    .hud-links{flex-direction:row;gap:14px;align-items:center}
+    .hud-links .link-btn{font-size:10px}
+    .hud-views{flex-direction:row;gap:14px;margin-top:0;align-items:center}
+    .hud-views .chip-btn{font-size:8px;letter-spacing:.11em}
+    .hud-fine{display:none}
+  }
+  /* écrans courts : la pièce reste grande, le texte long s'efface le temps du choix */
+  .piece-hud.hud-tight .hud-desc,
+  .piece-hud.hud-tight .hud-note{display:none}
+  .piece-hud.hud-tight .hud-add{width:96px;height:96px;padding:10px;font-size:8px}
+  .piece-hud.hud-tight .hud-add svg{width:14px;height:14px}
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-delay:0s !important;scroll-behavior:auto !important}
   }
@@ -1825,39 +1960,53 @@
   </section>
 </main>
 
-<aside class="sheet" id="sheet" aria-hidden="true" aria-label="Pièce tirée du portant">
-  <div class="sheet-head">
-    <span class="eyebrow">Tirée du portant</span>
-    <button class="icon-btn" id="sheetClose" type="button" aria-label="Fermer la fiche">×</button>
-  </div>
-  <div class="sheet-top">
-    <h2 id="sheetName"></h2>
-    <div class="sheet-meta">
-      <p class="price" id="sheetPrice"></p>
-      <p class="color" id="sheetColor"></p>
+<aside class="piece-hud" id="sheet" aria-hidden="true" aria-label="La pièce tirée du portant">
+  <button class="icon-btn hud-close" id="sheetClose" type="button" aria-label="Fermer la pièce">×</button>
+
+  <!-- le nom, la description et le mot d'Ana : une étiquette de mur, sans carte -->
+  <div class="hud-text">
+    <div class="hud-head">
+      <span class="eyebrow">Tirée du portant</span>
+      <h2 id="sheetName"></h2>
+      <p class="hud-meta">
+        <span class="price" id="sheetPrice"></span>
+        <span class="color" id="sheetColor"></span>
+      </p>
     </div>
+    <p class="hud-desc" id="sheetDesc"></p>
+    <blockquote class="hud-note" id="sheetNote"></blockquote>
   </div>
-  <div class="sizes">
+
+  <!-- les coloris flottent près de l'épaule droite -->
+  <div class="hud-colors">
     <span class="lab">Couleur</span>
     <div class="swatches" id="sheetColors"></div>
   </div>
-  <div class="sizes">
+
+  <!-- les tailles longent le côté gauche -->
+  <div class="hud-sizes">
     <span class="lab">Taille</span>
     <div class="size-row" id="sheetSizes"></div>
   </div>
-  <div class="sheet-actions">
-    <button class="btn primary" id="cartAdd" type="button">Ajouter au panier</button>
-    <button class="btn outline" id="sheetOrder" type="button">Commander</button>
-    <button class="link-btn" id="tryBtn" type="button">Essayer dans la cabine</button>
+
+  <!-- le bouton « Ajouter au panier » est détaché, en anneau, à droite de la pièce -->
+  <div class="hud-actions">
+    <button class="hud-add" id="cartAdd" type="button">
+      <span>Ajouter au panier</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+    </button>
+    <div class="hud-links">
+      <button class="link-btn" id="sheetOrder" type="button">Commander</button>
+      <button class="link-btn" id="tryBtn" type="button">Essayer dans la cabine</button>
+    </div>
+    <div class="hud-views" aria-label="Regarder la pièce autrement">
+      <button class="chip-btn" id="sheetTurn" type="button">Tourner la pièce</button>
+      <button class="chip-btn" id="sheetZoom" type="button">Zoom</button>
+      <button class="chip-btn" id="sheetFabric" type="button">Zoom matière</button>
+    </div>
   </div>
-  <p class="desc" id="sheetDesc"></p>
-  <blockquote class="note" id="sheetNote"></blockquote>
-  <div class="sheet-view-actions" aria-label="Regarder la pièce autrement">
-    <button class="chip-btn" id="sheetTurn" type="button">Tourner la pièce</button>
-    <button class="chip-btn" id="sheetZoom" type="button">Zoom</button>
-    <button class="chip-btn" id="sheetFabric" type="button">Zoom matière</button>
-  </div>
-  <p class="fine">Retrait à Huy&nbsp;&nbsp;·&nbsp;&nbsp;Livraison&nbsp;&nbsp;·&nbsp;&nbsp;Retours 14 jours</p>
+
+  <p class="hud-fine">Retrait à Huy&nbsp;&nbsp;·&nbsp;&nbsp;Livraison&nbsp;&nbsp;·&nbsp;&nbsp;Retours 14 jours</p>
 </aside>
 
 <div class="cart-veil" id="cartVeil"></div>
@@ -2188,6 +2337,8 @@
   var mannequinEl = document.getElementById('mannequin');
   var mannequinImg = document.getElementById('mannequinImg');
   var sheet = document.getElementById('sheet');
+  var hudText = sheet ? sheet.querySelector('.hud-text') : null;
+  var hudActions = sheet ? sheet.querySelector('.hud-actions') : null;
   var modal = document.getElementById('cabineModal');
   var toast = document.getElementById('toast');
   var gridView = document.getElementById('gridView');
@@ -2265,6 +2416,7 @@
   var cartOpenedFrom = null;
   var lastFocus = null;
   var toastTimer = null;
+  var cartAddTimer = null;
   var zoom = { open: false, mode: 'piece' };
   var fabricTimer = null;
   var zoomNoteTimer = null;
@@ -2471,20 +2623,45 @@
       var aspect = Math.max(aspectFront, aspectBack);
       el.style.width = (height * aspectFront).toFixed(1) + 'px';
       var presenting = !!(pulledId && !zoom.open);
-      var heroH = mobile ? view.vh * 0.62 : Math.min(view.vh * 0.78, 660);
-      var maxHeroW = mobile
-        ? view.vw * (presenting ? 0.64 : 0.92)
-        : Math.max(280, view.vw - 300);
-      heroH = Math.min(heroH, maxHeroW / aspect);
+      var compact = view.vw <= 900;
+      var heroH, maxHeroW, heroCx, heroTop;
+      if (presenting && compact) {
+        /* sur téléphone/tablette : le texte en haut, les actions en bas,
+           la pièce occupe la hauteur qui reste entre les deux */
+        if (sheet) sheet.classList.toggle('hud-tight', view.vh < 740);
+        var headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 62;
+        var textH = hudText ? hudText.offsetHeight : 150;
+        var actionsH = hudActions ? hudActions.offsetHeight : 190;
+        var topLimit = headerH + 30 + textH + 14;
+        var bottomReserve = actionsH + 26;
+        heroH = Math.min(view.vh * 0.58, view.vh - topLimit - bottomReserve, (view.vw * 0.66) / aspect);
+        heroH = Math.max(170, heroH);
+        heroCx = view.vw * 0.5;
+        heroTop = topLimit;
+        maxHeroW = view.vw * 0.66;
+      } else if (presenting) {
+        /* sur ordinateur : la pièce reste au centre, de la place autour pour les annotations */
+        if (sheet) sheet.classList.remove('hud-tight');
+        heroH = Math.min(view.vh * 0.80, 690);
+        maxHeroW = Math.min(view.vw - 320, view.vw * 0.5);
+        heroH = Math.min(heroH, maxHeroW / aspect);
+        heroCx = view.vw * 0.5;
+        heroTop = Math.max(54, (view.vh - heroH) * 0.5);
+      } else {
+        heroH = mobile ? view.vh * 0.62 : Math.min(view.vh * 0.78, 660);
+        maxHeroW = mobile ? view.vw * 0.92 : Math.max(280, view.vw - 300);
+        heroH = Math.min(heroH, maxHeroW / aspect);
+        heroCx = view.vw * 0.5;
+        heroTop = Math.max(mobile ? 70 : 54, (view.vh - heroH) * (mobile ? 0.46 : 0.5));
+      }
       var scale = heroH / height;
-      var heroCx = (mobile && presenting) ? view.vw * 0.38 : view.vw * 0.5;
-      var heroTop = Math.max(mobile ? 70 : 54, (view.vh - heroH) * (mobile ? 0.46 : 0.5));
       el.style.setProperty('--dx', (heroCx - cx).toFixed(1) + 'px');
       el.style.setProperty('--dy', (heroTop - top).toFixed(1) + 'px');
       el.style.setProperty('--sc', scale.toFixed(3));
       it.hero = { cx: heroCx, top: heroTop, height: heroH, aspectFront: aspectFront, aspectBack: aspectBack };
     }
     if (pulledId) placePieceTools();
+    if (pulledId) placeHud();
     placeMannequin();
   }
 
@@ -2806,6 +2983,38 @@
     pieceTools.style.top = y.toFixed(1) + 'px';
   }
 
+  /* Les commandes sont accrochées à la pièce : on mesure la pièce tirée et on
+     installe les éléments autour d'elle (étiquette, coloris, tailles, anneau
+     « Ajouter au panier », liens, outils). Aucun panneau : le HUD est transparent. */
+  function placeHud() {
+    if (!sheet || !pulledId || zoom.open) return;
+    var it = items[pulledId];
+    if (!it || !it.hero) return;
+    var hero = it.hero;
+    var aspect = it.el.classList.contains('flipped') ? hero.aspectBack : hero.aspectFront;
+    var w = Math.max(60, hero.height * aspect);
+    var gh = hero.height;
+    var gt = hero.top;
+    var gx = hero.cx - w / 2;
+    var gxr = hero.cx + w / 2;
+    var gb = gt + gh;
+    var set = function (name, value) { sheet.style.setProperty(name, value.toFixed(1) + 'px'); };
+    set('--gx', gx);
+    set('--gxr', gxr);
+    set('--gt', gt);
+    set('--gb', gb);
+    set('--gw', w);
+    set('--gh', gh);
+    set('--gc', hero.cx);
+    set('--hud-colors', gt + 6);
+    set('--hud-sizes', gb + 16);
+    set('--hud-desc', gt + Math.max(150, gh * 0.36));
+    set('--hud-note', gt + Math.max(250, gh * 0.56));
+    set('--hud-act', gt + Math.max(150, gh * 0.31));
+    set('--hud-colors-m', gt + gh * 0.16);
+    set('--hud-sizes-m', gt + gh * 0.42);
+  }
+
   /* ---------- panneau de la pièce tirée : coloris, tailles, achat ---------- */
   function swatchBackground(c) {
     return c.hex2
@@ -2874,6 +3083,12 @@
     sheetPrice.textContent = g.price;
     sheetDesc.textContent = g.desc;
     sheetNote.textContent = g.note;
+    if (cartAddBtn) {
+      clearTimeout(cartAddTimer);
+      cartAddBtn.classList.remove('is-added');
+      var addLabel = cartAddBtn.querySelector('span');
+      if (addLabel) addLabel.textContent = 'Ajouter au panier';
+    }
     buildSwatches(sheetColors, g);
     buildSizes(sheetSizes, g);
     paintSelection();
@@ -3109,6 +3324,7 @@
     }
     updateZoomUi();
     placeItems();
+    if (pulledId) openSheet();
   }
 
   zoomCatcher.addEventListener('click', function () {
@@ -3563,6 +3779,7 @@
     if (!cartDrawer) return;
     document.body.classList.remove('cart-open');
     cartDrawer.setAttribute('aria-hidden', 'true');
+    if (pulledId && !zoom.open && !document.body.classList.contains('simple')) openSheet();
   }
 
   function addCurrentToCart(fly, quiet) {
@@ -3735,7 +3952,17 @@
   if (cartClose) cartClose.addEventListener('click', closeCart);
   if (cartVeil) cartVeil.addEventListener('click', closeCart);
   if (cartOrderBtn) cartOrderBtn.addEventListener('click', openCheckout);
-  if (cartAddBtn) cartAddBtn.addEventListener('click', function () { addCurrentToCart(true, false); });
+  if (cartAddBtn) cartAddBtn.addEventListener('click', function () {
+    if (!addCurrentToCart(true, false)) return;
+    var label = cartAddBtn.querySelector('span');
+    cartAddBtn.classList.add('is-added');
+    if (label) label.textContent = 'Ajouté au panier';
+    clearTimeout(cartAddTimer);
+    cartAddTimer = setTimeout(function () {
+      cartAddBtn.classList.remove('is-added');
+      if (label) label.textContent = 'Ajouter au panier';
+    }, 1600);
+  });
   if (sheetOrderBtn) sheetOrderBtn.addEventListener('click', function () {
     if (addCurrentToCart(false, true)) openCheckout();
   });
