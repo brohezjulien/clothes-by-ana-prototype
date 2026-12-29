@@ -1136,14 +1136,13 @@
 
   /* les pièces sont rangées dans l'axe de la tringle, en perspective ;
      elles ne s'ouvrent que lorsqu'on les tire (survol) ou qu'on les attrape */
-  .garment[data-rail="left"]{--ry:88deg;--hx:52px;--hry:6deg}
-  .garment[data-rail="right"]{--ry:-88deg;--hx:-52px;--hry:-6deg}
+  /* Les cintres sont perpendiculaires à la tringle : l'axe de la pièce suit la
+     direction de fuite de la pièce, calculée depuis les deux tringles dans
+     placeItems() et transmise par --rail-yaw. Au tirage, la pièce vient face à nous. */
+  .garment[data-rail="left"],.garment[data-rail="right"]{--ry:var(--rail-yaw,0deg);--hry:0deg}
+  .garment[data-rail="left"]{--hx:52px}
+  .garment[data-rail="right"]{--hx:-52px}
   .garment.is-out,.garment.zooming{--ry:0deg}
-  @media (hover:none) and (pointer:coarse){
-    .garment[data-rail="left"]{--ry:88deg}
-    .garment[data-rail="right"]{--ry:-88deg}
-    .garment.is-out,.garment.zooming{--ry:0deg}
-  }
 
   /* header transparent, sur voile de dégradé */
   .top{
@@ -2599,8 +2598,25 @@
     placeItems();
   }
 
+  /* Direction des tringles d'une pièce : l'intersection des deux tringles donne
+     leur point de fuite ; avec un objectif horizontal d'environ 60°, il en sort
+     l'angle dont il faut tourner les pièces pour que leurs cintres soient
+     perpendiculaires à la tringle (et non parallèles à la paroi). */
+  function railYaw(roomKey) {
+    var room = ROOMS[roomKey];
+    if (!room || !room.rails) return 0;
+    var l = room.rails.left, r = room.rails.right;
+    var ml = (l.y2 - l.y1) / (l.x2 - l.x1);
+    var mr = (r.y2 - r.y1) / (r.x2 - r.x1);
+    if (Math.abs(ml - mr) < 1e-4) return 90;
+    var vx = (r.y1 - l.y1 + ml * l.x1 - mr * r.x1) / (ml - mr);
+    var focal = 0.5 / Math.tan((60 * Math.PI / 180) / 2);
+    return Math.atan(-(vx - 0.5) / focal) * 180 / Math.PI;
+  }
+
   function placeItems() {
     if (!view.vw) return;
+    if (itemsEl) itemsEl.style.setProperty('--rail-yaw', railYaw(activeRoom).toFixed(2) + 'deg');
     for (var id in items) {
       var it = items[id];
       if (it.room !== activeRoom) continue;
@@ -2611,6 +2627,8 @@
       el.style.left = cx.toFixed(1) + 'px';
       el.style.top = top.toFixed(1) + 'px';
       el.style.height = height.toFixed(1) + 'px';
+      /* les pièces les plus proches passent devant les plus lointaines */
+      el.style.zIndex = String(4 + Math.round(railY(activeRoom, it.rail, it.x) * 70));
 
       /* cible « pièce tirée » : grande, au centre de l'écran */
       var mobile = view.vw < 760;
