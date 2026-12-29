@@ -874,9 +874,9 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur.webp?v=4);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v6.webp?v=6);background-color:#b89a78}
   .cover-door-leaf{
-    background-image:url(assets/porte-vitrine.webp);
+    background-image:url(assets/porte-vitrine-v6.webp?v=6);
     transform-origin:100% 50%;
     transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
     backface-visibility:hidden;
@@ -1136,12 +1136,12 @@
 
   /* les pièces sont rangées dans l'axe de la tringle, en perspective ;
      elles ne s'ouvrent que lorsqu'on les tire (survol) ou qu'on les attrape */
-  .garment[data-rail="left"]{--ry:78deg;--hx:52px;--hry:6deg}
-  .garment[data-rail="right"]{--ry:-78deg;--hx:-52px;--hry:-6deg}
+  .garment[data-rail="left"]{--ry:88deg;--hx:52px;--hry:6deg}
+  .garment[data-rail="right"]{--ry:-88deg;--hx:-52px;--hry:-6deg}
   .garment.is-out,.garment.zooming{--ry:0deg}
   @media (hover:none) and (pointer:coarse){
-    .garment[data-rail="left"]{--ry:48deg}
-    .garment[data-rail="right"]{--ry:-48deg}
+    .garment[data-rail="left"]{--ry:88deg}
+    .garment[data-rail="right"]{--ry:-88deg}
     .garment.is-out,.garment.zooming{--ry:0deg}
   }
 
@@ -1839,20 +1839,20 @@
 <section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
   <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
   <div class="cover-world" id="coverWorld">
-    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique.webp?v=3" alt="Façade de la boutique Clothes by Ana : une maison belge en crème avec une grande vitrine où trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige, et une blouse blanche avec une jupe plissée caramel. Le nom Clothes by Ana est inscrit sur le bandeau de la boutique, avec le logo rond à sa droite et le même logo en filigrane sur la glace." draggable="false">
-    <button class="cover-hot" type="button" data-cx="0.306" data-cy="0.705" style="left:27.2%;top:56.5%;width:7.2%;height:31.5%" aria-label="Zoomer sur la robe fleurie dans la vitrine">
+    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v6.webp?v=6" alt="Façade de la boutique Clothes by Ana : une maison belge en crème, volets sauge et enseigne « Clothes by Ana ». Dans la grande vitrine et derrière la porte vitrée, le nouvel intérieur bohème (plafond sombre, lambris de chêne, arche de pierre, rotin, béton ciré) ; trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige, et une blouse blanche avec une jupe plissée caramel." draggable="false">
+    <button class="cover-hot" type="button" data-cx="0.300" data-cy="0.695" style="left:26.75%;top:58.25%;width:6.5%;height:22.5%" aria-label="Zoomer sur la robe fleurie dans la vitrine">
       <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
       <span class="cover-hot-label">Robe fleurie</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.376" data-cy="0.705" style="left:34.4%;top:56%;width:6.4%;height:32%" aria-label="Zoomer sur le cardigan et le pantalon dans la vitrine">
+    <button class="cover-hot" type="button" data-cx="0.371" data-cy="0.693" style="left:33.75%;top:58.05%;width:6.5%;height:22.5%" aria-label="Zoomer sur le cardigan et le pantalon dans la vitrine">
       <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
       <span class="cover-hot-label">Cardigan &amp; pantalon</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.433" data-cy="0.70" style="left:40.2%;top:55.5%;width:7%;height:32.5%" aria-label="Zoomer sur la blouse et la jupe dans la vitrine">
+    <button class="cover-hot" type="button" data-cx="0.441" data-cy="0.690" style="left:40.75%;top:57.75%;width:6.5%;height:22.5%" aria-label="Zoomer sur la blouse et la jupe dans la vitrine">
       <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
       <span class="cover-hot-label">Blouse &amp; jupe</span>
     </button>
-    <button class="cover-door" id="coverDoor" type="button" style="left:68.4%;top:50.5%;width:10.9%;height:36%" aria-label="Ouvrir la porte et entrer dans la boutique">
+    <button class="cover-door" id="coverDoor" type="button" style="left:67.6%;top:58.2%;width:9.5%;height:27%" aria-label="Ouvrir la porte et entrer dans la boutique">
       <span class="cover-door-inside" aria-hidden="true"></span>
       <span class="cover-door-leaf" aria-hidden="true"></span>
     </button>
@@ -2838,7 +2838,7 @@
     coverWorld.style.height = dh.toFixed(1) + 'px';
     coverWorld.style.left = ox.toFixed(1) + 'px';
     coverWorld.style.top = oy.toFixed(1) + 'px';
-    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '73.8% 68.5%');
+    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '72.3% 71.5%');
   }
 
   function positionCoverZoom(cx, cy) {
