@@ -187,6 +187,9 @@
     --p:0;
     --rest-ry:0deg;
     --ry:var(--rest-ry,0deg);
+    --hx:0px;
+    --hy:0px;
+    --view-ry:0deg;
     position:absolute;
     top:0;left:0;
     height:100px;
@@ -199,7 +202,7 @@
       translate(calc(var(--dx, 0px) * var(--p)), calc(var(--dy, 0px) * var(--p)))
       translateX(var(--sx, 0px))
       rotate(var(--srot, 0deg))
-      rotateY(var(--ry))
+      rotateY(calc(var(--ry) + var(--view-ry, 0deg)))
       translate(var(--zx, 0px), var(--zy, 0px))
       scale(calc(1 + (var(--sc, 1) - 1) * var(--p)))
       scale(var(--zm, 1));
@@ -208,8 +211,10 @@
     touch-action:none;
     outline:none;
   }
-  /* Au repos, le cintre est perpendiculaire à sa tringle. Le survol ne déplace
-     plus la pièce (halo et nom seulement) ; au clic, elle vient face à nous. */
+  /* Au repos, le cintre est perpendiculaire à sa tringle. Au survol d'une
+     pièce, toute sa tringle bascule vers une vue plus oblique (--view-ry) et la
+     pièce s'avance légèrement (--hx/--hy), sans changer d'ordre ; au clic, elle
+     vient face à nous. */
   .garment.is-out,
   .garment.zooming{--ry:0deg}
   .garment .flipper{
@@ -288,6 +293,15 @@
   .garment.is-out:hover img{transform:none}
   .garment.is-out .cue,
   .garment.dragging .cue{opacity:0}
+  .garments:not(.has-active) .garment:not(.is-out):not(.dragging).is-hover{
+    transform:
+      perspective(1200px)
+      translate(-50%, 0)
+      translateX(var(--hx, 0px)) translateY(var(--hy, 0px))
+      rotateY(calc(var(--ry) + var(--view-ry, 0deg)))
+      scale(var(--zm, 1));
+    transition:transform .42s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
+  }
   .garments.has-active .garment:not(.is-out):not(.dragging){opacity:.26;filter:saturate(.7);pointer-events:auto}
   .garments.has-active .garment .cue{display:none}
   .cue{
@@ -1107,7 +1121,8 @@
 
   /* Les cintres sont perpendiculaires à leur tringle. L'angle de repos
      (--rest-ry) est calculé pièce par pièce dans placeItems() depuis la
-     perspective de chaque tringle. Au tirage, la pièce vient face à nous. */
+     perspective de chaque tringle ; la vue oblique (--view-ry) s'ajoute au
+     survol de la tringle. Au tirage, la pièce vient face à nous. */
   .garment.is-out,.garment.zooming{--ry:0deg}
 
   /* header transparent, sur voile de dégradé */
@@ -2696,6 +2711,13 @@
     return geo;
   }
 
+  function railExit(geo, x, yCenter) {
+    var dx = (geo.vxOut - x) * IMG.w;
+    var dy = (HORIZON_Y - yCenter) * IMG.h;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    return { x: dx / len, y: dy / len };
+  }
+
   function placeItems() {
     if (!view.vw) return;
     /* ordre de profondeur strict : la pièce la plus proche de la caméra (plus haut
@@ -2724,7 +2746,13 @@
       el.style.zIndex = String(zr == null ? 4 : 4 + (depthList.length - zr));
       /* au repos, le cintre est perpendiculaire à sa tringle */
       var geo = railGeo(it.room, it.rail);
+      it._restYaw = geo.yaw;
       el.style.setProperty('--rest-ry', geo.yaw.toFixed(2) + 'deg');
+      /* léger tirage vers l'allée (bien moins que l'ancien 28–58 px) */
+      var dir = railExit(geo, it.x, railY(it.room, it.rail, it.x) + it.h * 0.45);
+      var slide = Math.min(24, Math.max(12, height * 0.07));
+      el.style.setProperty('--hx', (dir.x * slide).toFixed(1) + 'px');
+      el.style.setProperty('--hy', (dir.y * slide).toFixed(1) + 'px');
       /* cible « pièce tirée » : grande, au centre de l'écran */
       var mobile = view.vw < 760;
       var aspectFront = (it.img.naturalWidth && it.img.naturalHeight)
@@ -3195,7 +3223,8 @@
   function resetFlips() {
     for (var id in items) {
       var el = items[id].el;
-      el.classList.remove('flipped', 'fabric', 'fabric-entering', 'zooming', 'is-hover');
+      el.classList.remove('flipped', 'fabric', 'fabric-entering', 'zooming', 'is-hover', 'is-rail-hover');
+      el.style.removeProperty('--view-ry');
       el.style.removeProperty('--sx');
       el.style.removeProperty('--srot');
       el.style.removeProperty('--zm');
@@ -3607,9 +3636,27 @@
     if (cur && pixelHitsGarment(cur, x, y)) return curEl;
     return null;
   }
+  /* Survol d'une pièce : toute sa tringle bascule vers une vue plus oblique
+     (18°), ce qui redonne un tirage lisible même au portant du milieu. */
+  function setRailView(it) {
+    for (var k in items) {
+      var o = items[k];
+      var on = !!(it && o.room === it.room && o.rail === it.rail);
+      if (on) {
+        o.el.classList.add('is-rail-hover');
+        var rest = o._restYaw || 0;
+        var target = (rest < 0 ? -18 : 18);
+        o.el.style.setProperty('--view-ry', (target - rest).toFixed(2) + 'deg');
+      } else {
+        o.el.classList.remove('is-rail-hover');
+        o.el.style.removeProperty('--view-ry');
+      }
+    }
+  }
   function clearHover() {
     var hs = itemsEl.querySelectorAll('.garment.is-hover');
     for (var i = 0; i < hs.length; i++) hs[i].classList.remove('is-hover');
+    setRailView(null);
   }
   function setHover(el) {
     var current = itemsEl.querySelector('.garment.is-hover');
@@ -3624,8 +3671,11 @@
           it._restRect = { left: r.left, top: r.top, width: r.width, height: r.height };
         }
         setMannequinOutfit(it.g.id);
+        setRailView(it);
       }
       el.classList.add('is-hover');
+    } else {
+      setRailView(null);
     }
   }
   itemsEl.addEventListener('pointermove', function (e) {
