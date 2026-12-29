@@ -662,21 +662,69 @@
   }
   .cover.is-shown{display:block}
   .cover.is-leaving{pointer-events:none}
-  .cover-scene{
-    position:absolute;inset:0;z-index:1;
-    width:100%;height:100%;margin:0;padding:0;border:0;
-    background:#e4dbcc;cursor:zoom-in;overflow:hidden;display:block;
+  .cover-world{
+    position:absolute;z-index:1;left:0;top:0;
+    transform-origin:var(--cover-origin,42.5% 66.5%);
+    transition:transform 1.15s cubic-bezier(.25,.65,.25,1);
+    will-change:transform;
   }
-  .cover-scene:focus-visible{outline:3px solid #fff;outline-offset:-6px}
-  .cover-scene img{
-    width:100%;height:100%;
-    object-fit:cover;object-position:50% 50%;
-    transform-origin:42.5% 67%;
-    transition:transform 1.15s cubic-bezier(.25,.65,.25,1), filter .9s ease;
-    pointer-events:none;-webkit-user-drag:none;
+  .cover-bg{
+    display:block;width:100%;height:100%;
+    pointer-events:none;-webkit-user-drag:none;user-select:none;
   }
-  .cover-scene:hover img{filter:brightness(1.035)}
-  .cover.is-leaving .cover-scene img{transform:scale(3.2);filter:brightness(1.07) saturate(1.02)}
+  .cover.is-leaving .cover-world{transform:scale(3.2)}
+  .cover-hot{
+    position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;
+    color:#fff;cursor:zoom-in;border-radius:16px;
+    box-shadow:0 0 0 0 rgba(255,255,255,0);
+    transition:box-shadow .25s ease,background .25s ease;
+  }
+  .cover-hot:hover,.cover-hot:focus-visible{
+    background:rgba(255,255,255,.055);
+    box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 0 8px rgba(255,255,255,.13);
+    outline:none;
+  }
+  .cover-pin{
+    position:absolute;left:50%;top:6px;transform:translateX(-50%);
+    width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;pointer-events:none;
+    background:rgba(251,247,240,.94);color:var(--ink);
+    box-shadow:0 8px 20px rgba(20,12,5,.28);
+    transition:transform .22s ease;
+  }
+  .cover-hot:hover .cover-pin,.cover-hot:focus-visible .cover-pin{transform:translateX(-50%) scale(1.1)}
+  .cover-pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .cover-hot-label{
+    position:absolute;left:50%;top:-30px;transform:translate(-50%,6px);
+    padding:7px 12px;border-radius:999px;white-space:nowrap;
+    background:var(--ink);color:var(--paper);font-size:12px;font-weight:500;
+    opacity:0;pointer-events:none;
+    transition:opacity .25s ease,transform .25s ease;
+    box-shadow:0 8px 22px rgba(20,12,5,.28);
+  }
+  .cover-hot:hover .cover-hot-label,.cover-hot:focus-visible .cover-hot-label{opacity:1;transform:translate(-50%,0)}
+  .cover-door{
+    position:absolute;z-index:3;margin:0;padding:0;border:0;background:none;
+    cursor:pointer;perspective:1400px;transform-style:preserve-3d;
+  }
+  .cover-door:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  .cover-door-inside,.cover-door-leaf{
+    position:absolute;inset:0;
+    background-size:100% 100%;background-repeat:no-repeat;background-position:center;
+  }
+  .cover-door-inside{background-image:url(assets/porte-interieur.webp);background-color:#b89a78}
+  .cover-door-leaf{
+    background-image:url(assets/porte-vitrine.webp);
+    transform-origin:100% 50%;
+    transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
+    backface-visibility:hidden;
+    box-shadow:0 16px 30px rgba(20,12,5,.25);
+  }
+  .cover-door:hover .cover-door-leaf,
+  .cover-door:focus-visible .cover-door-leaf,
+  .cover-door.is-open .cover-door-leaf{transform:rotateY(-62deg)}
+  .cover-door:hover .cover-door-leaf,
+  .cover-door:focus-visible .cover-door-leaf{box-shadow:0 26px 44px rgba(20,12,5,.35)}
   .cover-scrim{
     position:absolute;inset:0;z-index:2;pointer-events:none;
     background:linear-gradient(to top,
@@ -694,13 +742,15 @@
   }
   .cover.is-leaving .cover-copy{opacity:0;transform:translateY(10px)}
   .cover-hint{
-    margin:0;display:inline-flex;align-items:center;gap:8px;
+    margin:0;display:inline-flex;align-items:center;justify-content:center;
+    flex-wrap:wrap;gap:8px;row-gap:3px;text-align:center;
     font-size:12.5px;line-height:1.2;color:#fff;
     background:rgba(28,21,15,.52);border:1px solid rgba(255,255,255,.24);
     border-radius:999px;padding:8px 15px;
     backdrop-filter:blur(8px);
   }
   .cover-hint svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hint-mobile{display:none}
   .cover-enter{
     pointer-events:auto;cursor:pointer;
     display:inline-flex;align-items:center;gap:12px;
@@ -715,6 +765,42 @@
   .cover-enter:hover{background:#8c1e28;transform:translateY(-1px)}
   .cover-enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
   .cover-enter svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* zoom sur un élément de la vitrine */
+  .cover-zoom{
+    position:absolute;inset:0;z-index:8;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    background:rgba(14,10,6,.72);backdrop-filter:blur(7px);
+  }
+  .cover-zoom.is-open{display:flex}
+  .cover-zoom-card{
+    position:relative;width:min(430px,100%);
+    max-height:calc(100dvh - 36px);overflow:auto;
+    background:#fbf7f0;border-radius:22px;padding:14px 14px 20px;
+    box-shadow:0 30px 80px rgba(10,6,2,.45);
+    animation:coverZoomIn .3s ease both;
+  }
+  @keyframes coverZoomIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  .cover-zoom-close{
+    position:absolute;top:10px;right:10px;z-index:2;
+    width:38px;height:38px;border-radius:50%;border:0;
+    background:rgba(251,247,240,.92);color:var(--ink);
+    font-size:22px;line-height:1;cursor:pointer;
+    box-shadow:0 6px 18px rgba(20,12,5,.22);
+  }
+  .cover-zoom-close:hover{background:#fff}
+  .cover-zoom-view{
+    width:100%;aspect-ratio:4/5;border-radius:14px;
+    background-color:#d8c9b6;background-repeat:no-repeat;overflow:hidden;
+  }
+  .cover-zoom-meta{padding:14px 6px 0}
+  .cover-zoom-kicker{
+    margin:0;font-size:10px;font-weight:600;letter-spacing:.19em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .cover-zoom-title{
+    margin:5px 0 0;font-family:var(--serif);font-weight:500;
+    font-size:24px;letter-spacing:-.01em;
+  }
   @keyframes coverEnterPulse{
     0%{box-shadow:0 16px 40px rgba(20,12,5,.32),0 0 0 0 rgba(163,38,49,.5)}
     60%{box-shadow:0 16px 40px rgba(20,12,5,.32),0 0 0 15px rgba(163,38,49,0)}
@@ -724,7 +810,7 @@
   @keyframes coverOut{0%,55%{opacity:1}100%{opacity:0}}
   .cover.is-returning{animation:coverReturnIn .4s ease both}
   @keyframes coverReturnIn{from{opacity:0}to{opacity:1}}
-  .cover.is-returning .cover-scene img{
+  .cover.is-returning .cover-world{
     animation:vitrineReturn 1s cubic-bezier(.25,.65,.25,1) both;
   }
   @keyframes vitrineReturn{
@@ -749,11 +835,19 @@
   }
   /* ---------- la vitrine sur mobile ---------- */
   @media (max-width:760px){
-    .cover-scene img{object-position:40% 50%;transform-origin:49% 66%}
     .cover-copy{padding:0 14px 18px;gap:9px}
     .cover-hint{font-size:11px;padding:7px 12px}
     .cover-hint svg{width:13px;height:13px}
+    .hint-desktop{display:none}
+    .hint-mobile{display:inline}
     .cover-enter{padding:14px 22px;font-size:14px}
+    .cover-pin{width:28px;height:28px;top:4px}
+    .cover-pin svg{width:14px;height:14px}
+    .cover-hot-label{top:-27px;padding:6px 10px;font-size:11px}
+    .cover-hot:hover,.cover-hot:focus-visible{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+    .cover-door{display:none}
+    .cover-zoom-card{padding:12px 12px 18px}
+    .cover-zoom-title{font-size:22px}
   }
   /* ---------- mobile ---------- */
   @media (max-width:760px){
@@ -842,26 +936,53 @@
 
 <section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
   <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
-  <button class="cover-scene" id="coverScene" type="button" aria-label="Zoomer sur la vitrine et entrer dans la boutique">
-    <img src="assets/vitrine-boutique.webp" alt="Façade de la boutique Clothes by Ana : une maison belge en crème avec une grande vitrine où trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige, et une blouse blanche avec une jupe plissée caramel. Le nom Clothes by Ana est inscrit au-dessus de la vitrine." draggable="false">
-  </button>
+  <div class="cover-world" id="coverWorld">
+    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique.webp" alt="Façade de la boutique Clothes by Ana : une maison belge en crème avec une grande vitrine où trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige, et une blouse blanche avec une jupe plissée caramel. Le nom Clothes by Ana est inscrit au-dessus de la vitrine et le logo rond est en filigrane sur la glace." draggable="false">
+    <button class="cover-hot" type="button" data-cx="0.306" data-cy="0.705" style="left:27.2%;top:56.5%;width:7.2%;height:31.5%" aria-label="Zoomer sur la robe fleurie dans la vitrine">
+      <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
+      <span class="cover-hot-label">Robe fleurie</span>
+    </button>
+    <button class="cover-hot" type="button" data-cx="0.376" data-cy="0.705" style="left:34.4%;top:56%;width:6.4%;height:32%" aria-label="Zoomer sur le cardigan et le pantalon dans la vitrine">
+      <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
+      <span class="cover-hot-label">Cardigan &amp; pantalon</span>
+    </button>
+    <button class="cover-hot" type="button" data-cx="0.433" data-cy="0.70" style="left:40.2%;top:55.5%;width:7%;height:32.5%" aria-label="Zoomer sur la blouse et la jupe dans la vitrine">
+      <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
+      <span class="cover-hot-label">Blouse &amp; jupe</span>
+    </button>
+    <button class="cover-door" id="coverDoor" type="button" style="left:68.4%;top:50.5%;width:10.9%;height:36%" aria-label="Ouvrir la porte et entrer dans la boutique">
+      <span class="cover-door-inside" aria-hidden="true"></span>
+      <span class="cover-door-leaf" aria-hidden="true"></span>
+    </button>
+  </div>
   <div class="cover-scrim" aria-hidden="true"></div>
   <div class="cover-copy">
     <p class="cover-hint">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
-      Cliquez ou touchez la vitrine pour zoomer
+      <span class="hint-desktop">Survolez la vitrine pour zoomer · la porte s'ouvre, cliquez pour entrer</span>
+      <span class="hint-mobile">Touchez un mannequin pour zoomer · le bouton pour entrer</span>
     </p>
     <button class="cover-enter" id="coverEnter" type="button">
       Entrer dans la boutique
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
   </div>
+  <div class="cover-zoom" id="coverZoom" aria-hidden="true">
+    <div class="cover-zoom-card" role="dialog" aria-modal="true" aria-labelledby="coverZoomTitle">
+      <button class="cover-zoom-close" id="coverZoomClose" type="button" aria-label="Fermer le zoom">×</button>
+      <div class="cover-zoom-view" id="coverZoomView" role="img" aria-label=""></div>
+      <div class="cover-zoom-meta">
+        <p class="cover-zoom-kicker">Dans la vitrine</p>
+        <h2 class="cover-zoom-title" id="coverZoomTitle"></h2>
+      </div>
+    </div>
+  </div>
 </section>
 
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-perspective.webp" alt="Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-principale.webp" alt="Intérieur du local principal de la boutique : l'arête de la grande vitrine à gauche, deux longues tringles noires, un miroir, une banquette en travertin et une chaise rouge." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
@@ -1050,27 +1171,34 @@
       key: 'salle1',
       label: 'La boutique',
       eyebrow: 'La boutique',
-      bg: 'assets/boutique-perspective.webp',
-      bgAlt: "Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond.",
+      bg: 'assets/boutique-principale.webp',
+      bgAlt: "Intérieur du local principal de la boutique : l'arête de la grande vitrine à gauche, deux longues tringles noires, un miroir, une banquette en travertin et une chaise rouge.",
       rails: {
-        left: { x1: 0.0, y1: 0.3167, x2: 0.392, y2: 0.4618 }
+        left: { x1: 0.314, y1: 0.4575, x2: 0.492, y2: 0.4575 },
+        right: { x1: 0.705, y1: 0.4255, x2: 0.998, y2: 0.337 }
       },
-      mannequin: { x: 0.43, floor: 0.664, h: 0.29, aspect: 0.38 },
+      mannequin: { x: 0.575, floor: 0.765, h: 0.255, aspect: 0.38 },
       focus: [
-        { label: 'Le portant', x: 0.20 },
-        { label: 'Le mannequin', x: 0.43 }
+        { label: 'Tringle gauche', x: 0.40 },
+        { label: 'Le mannequin', x: 0.575 },
+        { label: 'Tringle droite', x: 0.84 }
       ],
+      startX: 0.38,
       slots: [
-        { garment: 'pantalon-fluide', rail: 'left', x: 0.045, h: 0.300 },
-        { garment: 'robe-fleurie', rail: 'left', x: 0.075, h: 0.330 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.105, h: 0.265 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.135, h: 0.250 },
-        { garment: 'robe-fleurie', rail: 'left', x: 0.175, h: 0.242 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.215, h: 0.210 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.255, h: 0.202 },
-        { garment: 'pantalon-fluide', rail: 'left', x: 0.295, h: 0.190 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.325, h: 0.176 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.355, h: 0.160 }
+        { garment: 'blouse-blanche', rail: 'left', x: 0.338, h: 0.190 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.362, h: 0.188 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.386, h: 0.186 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.410, h: 0.184 },
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.434, h: 0.182 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.458, h: 0.180 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.715, h: 0.150 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.745, h: 0.165 },
+        { garment: 'pantalon-fluide', rail: 'right', x: 0.775, h: 0.185 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.805, h: 0.205 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.835, h: 0.225 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.865, h: 0.245 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.895, h: 0.265 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.925, h: 0.285 }
       ]
     },
     salle2: {
@@ -1089,6 +1217,7 @@
         { label: 'Le mannequin', x: 0.48 },
         { label: 'Tringle droite', x: 0.785 }
       ],
+      startX: 0.22,
       slots: [
         { garment: 'pantalon-fluide', rail: 'left', x: 0.175, h: 0.255 },
         { garment: 'robe-fleurie', rail: 'left', x: 0.200, h: 0.235 },
@@ -1121,8 +1250,15 @@
   var focusRow = document.getElementById('focusRow');
   var sceneEyebrow = document.getElementById('sceneEyebrow');
   var cover = document.getElementById('cover');
-  var coverScene = document.getElementById('coverScene');
+  var coverWorld = document.getElementById('coverWorld');
+  var coverBg = document.getElementById('coverBg');
+  var coverDoor = document.getElementById('coverDoor');
   var coverEnter = document.getElementById('coverEnter');
+  var coverZoom = document.getElementById('coverZoom');
+  var coverZoomView = document.getElementById('coverZoomView');
+  var coverZoomTitle = document.getElementById('coverZoomTitle');
+  var coverZoomClose = document.getElementById('coverZoomClose');
+  var coverHots = cover ? Array.prototype.slice.call(cover.querySelectorAll('.cover-hot')) : [];
   var markHome = document.querySelector('.mark');
   var itemsEl = document.getElementById('items');
   var mannequinEl = document.getElementById('mannequin');
@@ -1170,6 +1306,8 @@
   var pan = null;
   var panAnim = null;
   var coverTimer = null;
+  var coverZoomOpen = false;
+  var coverZoomHot = null;
   var cartCount = 0;
   var toastTimer = null;
   var hintShown = false;
@@ -1331,7 +1469,11 @@
     if (dw > vw + 1) {
       var minOx = vw - dw;
       if (typeof requestedOx === 'number') ox = clamp(requestedOx, minOx, 0);
-      else ox = clamp(vw * 0.5 - 0.22 * dw, minOx, 0);
+      else {
+        var startX = ROOMS[activeRoom] && typeof ROOMS[activeRoom].startX === 'number'
+          ? ROOMS[activeRoom].startX : 0.22;
+        ox = clamp(vw * 0.5 - startX * dw, minOx, 0);
+      }
     } else {
       ox = (vw - dw) / 2;
     }
@@ -1535,7 +1677,7 @@
     }
   })();
 
-  /* ---------- la vitrine d'accueil : entrer dans la boutique en zoomant ---------- */
+  /* ---------- la vitrine d'accueil : porte, zooms et entrée ---------- */
   function setShopInert(on) {
     if (!shop) return;
     if (on) {
@@ -1551,18 +1693,83 @@
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  function layoutCover() {
+    if (!cover || !cover.classList.contains('is-shown')) return;
+    var vw = cover.clientWidth, vh = cover.clientHeight;
+    if (!vw || !vh) return;
+    var scale = Math.max(vw / IMG.w, vh / IMG.h);
+    var dw = IMG.w * scale, dh = IMG.h * scale;
+    var mobile = vw < 760;
+    var fx = mobile ? 0.40 : 0.50;
+    var ox = (vw - dw) * fx;
+    var oy = (vh - dh) * 0.50;
+    coverWorld.style.width = dw.toFixed(1) + 'px';
+    coverWorld.style.height = dh.toFixed(1) + 'px';
+    coverWorld.style.left = ox.toFixed(1) + 'px';
+    coverWorld.style.top = oy.toFixed(1) + 'px';
+    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '73.8% 68.5%');
+  }
+
+  function positionCoverZoom(cx, cy) {
+    if (!coverZoomView || !coverBg) return;
+    var r = coverZoomView.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var f = 0.165;
+    var bgW = r.width / f;
+    var bgH = bgW / (IMG.w / IMG.h);
+    var ox = r.width / 2 - cx * bgW;
+    var oy = r.height / 2 - cy * bgH;
+    coverZoomView.style.backgroundImage = 'url("' + coverBg.src + '")';
+    coverZoomView.style.backgroundSize = bgW.toFixed(1) + 'px ' + bgH.toFixed(1) + 'px';
+    coverZoomView.style.backgroundPosition = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
+  }
+
+  function openCoverZoom(hot) {
+    if (!coverZoom || !hot) return;
+    if (!cover || !cover.classList.contains('is-shown') || cover.classList.contains('is-leaving')) return;
+    var labelEl = hot.querySelector('.cover-hot-label');
+    var label = labelEl ? labelEl.textContent : 'La vitrine';
+    coverZoomTitle.textContent = label;
+    coverZoomView.setAttribute('aria-label', 'Zoom sur ' + label);
+    var cx = parseFloat(hot.dataset.cx);
+    var cy = parseFloat(hot.dataset.cy);
+    if (!(cx >= 0)) cx = 0.4;
+    if (!(cy >= 0)) cy = 0.7;
+    coverZoomHot = hot;
+    coverZoomOpen = true;
+    coverZoom.classList.add('is-open');
+    coverZoom.setAttribute('aria-hidden', 'false');
+    positionCoverZoom(cx, cy);
+    requestAnimationFrame(function () {
+      positionCoverZoom(cx, cy);
+      if (coverZoomClose) coverZoomClose.focus({ preventScroll: true });
+    });
+  }
+
+  function closeCoverZoom() {
+    if (!coverZoom || !coverZoomOpen) return;
+    coverZoomOpen = false;
+    coverZoom.classList.remove('is-open');
+    coverZoom.setAttribute('aria-hidden', 'true');
+    if (coverZoomHot) coverZoomHot.focus({ preventScroll: true });
+    coverZoomHot = null;
+  }
+
   function enterShop() {
     if (!cover || !cover.classList.contains('is-shown') || cover.classList.contains('is-leaving')) return;
     if (!document.body.classList.contains('is-cover')) return;
+    closeCoverZoom();
     clearTimeout(coverTimer);
     cover.classList.remove('is-returning');
     cover.classList.add('is-leaving');
+    if (coverDoor) coverDoor.classList.add('is-open');
     stopPanAnim();
     toast.classList.remove('show');
     coverTimer = setTimeout(function () {
       cover.classList.remove('is-shown', 'is-leaving', 'is-returning');
       document.body.classList.remove('is-cover');
       setShopInert(false);
+      if (coverDoor) coverDoor.classList.remove('is-open');
       setTimeout(function () {
         var currentTab = roomTabs.querySelector('.room-tab.is-current');
         if (currentTab) currentTab.focus({ preventScroll: true });
@@ -1573,6 +1780,7 @@
 
   function showCover() {
     if (!cover) return;
+    closeCoverZoom();
     if (zoom.open) closeZoom();
     if (modal.classList.contains('open')) closeModal();
     if (pulledId) closeGarment();
@@ -1588,15 +1796,26 @@
     document.body.classList.add('is-cover');
     cover.classList.remove('is-leaving');
     cover.classList.add('is-shown', 'is-returning');
-    if (coverScene) coverScene.focus({ preventScroll: true });
+    if (coverDoor) coverDoor.classList.remove('is-open');
+    layoutCover();
+    if (coverEnter) coverEnter.focus({ preventScroll: true });
     coverTimer = setTimeout(function () {
       cover.classList.remove('is-returning');
       coverTimer = null;
     }, motionReduced() ? 50 : 1050);
   }
 
-  if (coverScene) coverScene.addEventListener('click', enterShop);
+  if (coverDoor) coverDoor.addEventListener('click', enterShop);
   if (coverEnter) coverEnter.addEventListener('click', enterShop);
+  coverHots.forEach(function (hot) {
+    hot.addEventListener('click', function () { openCoverZoom(hot); });
+  });
+  if (coverZoomClose) coverZoomClose.addEventListener('click', closeCoverZoom);
+  if (coverZoom) {
+    coverZoom.addEventListener('click', function (e) {
+      if (e.target === coverZoom) closeCoverZoom();
+    });
+  }
   if (markHome) {
     markHome.addEventListener('click', function (e) {
       e.preventDefault();
@@ -2149,7 +2368,8 @@
   /* ---------- clavier ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (zoom.open) closeZoom();
+      if (coverZoomOpen) closeCoverZoom();
+      else if (zoom.open) closeZoom();
       else if (modal.classList.contains('open')) closeModal();
       else if (sheet.classList.contains('open')) closeSheet();
       else if (pulledId) closeGarment();
@@ -2168,14 +2388,17 @@
   /* ---------- démarrage ---------- */
   window.addEventListener('resize', function () {
     layout(view.vw ? view.ox : undefined);
+    layoutCover();
   });
   window.addEventListener('load', function () {
     layout(view.vw ? view.ox : undefined);
+    layoutCover();
   });
   if (document.body.classList.contains('is-cover')) setShopInert(true);
   updateRoomNav();
+  layoutCover();
   layout();
-  requestAnimationFrame(function () { layout(); });
+  requestAnimationFrame(function () { layout(); layoutCover(); });
 })();
 </script>
 </body>
