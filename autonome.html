@@ -726,10 +726,10 @@
     <div class="scene-caption" id="caption">
       <div class="cap-left">
         <p class="eyebrow">La boutique</p>
-        <h1>Tirez une pièce vers vous.</h1>
+        <h1>Touchez une pièce du portant.</h1>
       </div>
       <div class="cap-right">
-        <p class="lede">Attrapez une pièce du portant — à la souris ou du doigt — et tirez-la : elle vient à vous, comme dans la vraie vie.</p>
+        <p class="lede">Elle sort du portant et s'affiche en grand. Vous pouvez aussi la tirer au doigt ou à la souris, comme dans la vraie vie.</p>
         <ul class="hints">
           <li><span aria-hidden="true">✋</span> Touchez une pièce</li>
           <li class="pan-hint"><span aria-hidden="true">↔</span> Glissez vers le mannequin</li>
@@ -1630,7 +1630,6 @@
     if (!drag || (e && e.pointerId !== drag.pid)) return;
     var art = drag.el, slot = drag.slot, moved = drag.moved, wasOut = drag.wasOut, dx = drag.dx;
     var cancelled = e && e.type === 'pointercancel';
-    var p = parseFloat(art.style.getPropertyValue('--p')) || 0;
     art.classList.remove('dragging');
     art.classList.remove('swiping');
     drag = null;
@@ -1646,12 +1645,9 @@
       art.style.removeProperty('--p');
       return;
     }
-    if (!moved || p > 0.32) {
-      art.style.removeProperty('--p');
-      openGarment(slot);
-    } else {
-      art.style.removeProperty('--p');
-    }
+    /* Un simple toucher, ou un tirage même court, sort la pièce du portant. */
+    art.style.removeProperty('--p');
+    openGarment(slot);
   }
   itemsEl.addEventListener('pointerup', endDrag);
   itemsEl.addEventListener('pointercancel', endDrag);
