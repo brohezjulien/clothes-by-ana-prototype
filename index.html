@@ -262,10 +262,17 @@
     transform-origin:50% 100%;
     cursor:pointer;
     touch-action:manipulation;
-    transition:opacity .4s ease, filter .4s ease;
+    transition:
+      left .65s cubic-bezier(.22,.86,.25,1.04),
+      top .65s cubic-bezier(.22,.86,.25,1.04),
+      width .65s cubic-bezier(.22,.86,.25,1.04),
+      height .65s cubic-bezier(.22,.86,.25,1.04),
+      opacity .4s ease, filter .4s ease;
   }
+  .shop.panning .mannequin{transition:opacity .4s ease, filter .4s ease}
   .mannequin img{
     width:100%;height:100%;display:block;
+    object-fit:contain;
     pointer-events:none;-webkit-user-drag:none;
     filter:drop-shadow(0 9px 10px rgba(49,33,18,.22));
     transition:transform .35s ease, filter .35s ease;
@@ -284,7 +291,6 @@
   .mannequin:hover .cue,
   .mannequin:focus-visible .cue{opacity:1;transform:translate(-50%,0)}
   .mannequin:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:12px}
-  .garments.has-active .mannequin{opacity:.26;filter:saturate(.7)}
   .garments.has-active .mannequin .cue{display:none}
   .shop.zooming .mannequin .cue{opacity:0 !important}
 
@@ -512,45 +518,44 @@
     padding:7px 14px;backdrop-filter:blur(8px);
   }
   .zoom-caption:empty{display:none}
-  .fabric-chip{
-    display:flex;align-items:center;gap:12px;
-    max-width:min(560px, calc(100% - 20px));
-    padding:9px 18px 9px 10px;
-    border-radius:999px;
-    border:1px solid rgba(32,27,22,.1);
-    background:rgba(251,247,240,.94);
-    box-shadow:0 14px 34px rgba(30,20,10,.2);
-    backdrop-filter:blur(12px);
-    text-align:left;
-    animation:chipIn .55s cubic-bezier(.22,.86,.25,1.04) .58s both;
+  .zoom-arrow{
+    position:absolute;inset:0;width:100%;height:100%;
+    z-index:57;pointer-events:none;overflow:visible;
+    opacity:0;transition:opacity .25s ease;
   }
-  .fabric-chip[hidden]{display:none}
-  .fabric-chip-arrow{
-    flex:0 0 auto;width:38px;height:38px;border-radius:50%;
-    display:grid;place-items:center;
-    background:rgba(163,38,49,.1);color:var(--accent);
-    animation:chipArrow 1.5s ease-in-out infinite alternate;
-  }
-  .fabric-chip-arrow svg{
-    width:18px;height:18px;
-    fill:none;stroke:currentColor;stroke-width:1.7;
+  .zoom-arrow.is-shown{opacity:1}
+  .zoom-arrow path{
+    fill:none;stroke:var(--accent);stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round;
   }
-  .fabric-chip-body{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .fabric-chip-kicker{
+  .zoom-arrow-head{opacity:0}
+  .zoom-note{
+    position:absolute;z-index:58;
+    left:clamp(16px,3.4vw,48px);
+    bottom:clamp(64px,9vh,86px);
+    width:min(340px, calc(100% - 32px));
+    display:flex;flex-direction:column;gap:4px;
+    padding:14px 18px 15px;
+    border-radius:16px;
+    border:1px solid rgba(32,27,22,.08);
+    background:rgba(251,247,240,.93);
+    box-shadow:0 16px 40px rgba(30,20,10,.16);
+    backdrop-filter:blur(12px);
+    pointer-events:none;
+    opacity:0;transform:translateY(10px);
+    transition:opacity .45s ease, transform .45s cubic-bezier(.22,.86,.25,1.04);
+  }
+  .zoom-note.is-shown{opacity:1;transform:none}
+  .zoom-note-kicker{
     font-size:9px;font-weight:600;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--muted);white-space:nowrap;
+    text-transform:uppercase;color:var(--muted);
   }
-  .fabric-chip-kicker i{font-style:normal;opacity:.65}
-  .fabric-chip-text{font-size:13px;line-height:1.3;color:var(--ink)}
-  @keyframes chipIn{
-    from{opacity:0;transform:translateY(10px) scale(.96)}
-    to{opacity:1;transform:none}
+  .zoom-note-title{
+    font-family:var(--serif);font-weight:500;
+    font-size:clamp(18px,1.8vw,22px);line-height:1.15;
+    color:var(--ink);
   }
-  @keyframes chipArrow{
-    from{transform:translateY(2px)}
-    to{transform:translateY(-3px)}
-  }
+  .zoom-note-text{margin:0;font-size:12.5px;line-height:1.42;color:var(--ink);opacity:.86}
 
   /* ---------- boutons à droite de la pièce tirée ---------- */
   .piece-tools{
@@ -630,11 +635,13 @@
     .swap-next{right:12px}
     .zoom-hud{bottom:10px;gap:6px}
     .zoom-caption{font-size:11.5px}
-    .fabric-chip{padding:8px 14px 8px 8px;gap:9px;border-radius:22px}
-    .fabric-chip-arrow{width:32px;height:32px}
-    .fabric-chip-arrow svg{width:16px;height:16px}
-    .fabric-chip-kicker{font-size:8.5px}
-    .fabric-chip-text{font-size:11.5px}
+    .zoom-note{
+      left:12px;right:12px;width:auto;bottom:46px;
+      padding:10px 14px 11px;border-radius:14px;gap:3px;
+    }
+    .zoom-note-kicker{font-size:8.5px}
+    .zoom-note-title{font-size:17px}
+    .zoom-note-text{font-size:11.5px;line-height:1.38}
     body.zooming .sheet{transform:translateY(110%);pointer-events:none}
     .piece-tools{
       top:auto !important;bottom:16px;left:50% !important;right:auto;
@@ -691,7 +698,7 @@
     <div class="world" id="world">
       <img class="shop-bg" id="shopBg" src="assets/boutique-perspective.webp" alt="Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond." draggable="false">
       <div class="garments" id="items">
-        <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin portant la robe fleurie — 135 €. Voir la fiche.">
+        <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
           <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
         </button>
@@ -718,17 +725,17 @@
     </div>
     <div class="zoom-catcher" id="zoomCatcher" aria-hidden="true"></div>
     <div class="zoom-hud" id="zoomHud" aria-hidden="true">
-      <div class="fabric-chip" id="fabricChip" hidden>
-        <span class="fabric-chip-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 19V6"/><path d="M6.5 11.5 12 6l5.5 5.5"/></svg>
-        </span>
-        <span class="fabric-chip-body">
-          <span class="fabric-chip-kicker">La matière <i>· exemple</i></span>
-          <span class="fabric-chip-text" id="fabricChipText"></span>
-        </span>
-      </div>
       <p class="zoom-caption" id="zoomCaption"></p>
     </div>
+    <svg class="zoom-arrow" id="zoomArrow" aria-hidden="true">
+      <path id="zoomArrowLine" d=""></path>
+      <path class="zoom-arrow-head" id="zoomArrowHead" d=""></path>
+    </svg>
+    <aside class="zoom-note" id="zoomNote" aria-hidden="true">
+      <span class="zoom-note-kicker" id="zoomNoteKicker"></span>
+      <strong class="zoom-note-title" id="zoomNoteTitle"></strong>
+      <p class="zoom-note-text" id="zoomNoteText"></p>
+    </aside>
     <div class="piece-tools" id="pieceTools" aria-hidden="true">
       <button class="piece-tool" id="toolTurn" type="button" aria-label="Tourner la pièce (voir le dos)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
@@ -810,6 +817,7 @@
       id: 'robe-fleurie', name: 'Robe fleurie', price: '135 €', color: 'Rose & ivoire',
       img: 'assets/robe-fleurie.webp', imgBack: 'assets/robe-fleurie-dos.webp',
       imgFabric: 'assets/matiere-robe-fleurie.webp', fabric: 'Coton léger, imprimé fleuri. Doux, fluide, respirant.',
+      imgMannequin: 'assets/mannequin-robe-fleurie.webp',
       sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Une robe midi à fleurs, volants discrets et taille élastiquée. Douce, légère, à porter dès les beaux jours.',
       note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »',
@@ -819,6 +827,7 @@
       id: 'blouse-blanche', name: 'Blouse blanche', price: '85 €', color: 'Blanc cassé',
       img: 'assets/blouse-blanche.webp', imgBack: 'assets/blouse-blanche-dos.webp',
       imgFabric: 'assets/matiere-blouse-blanche.webp', fabric: 'Coton voile et dentelle fine. Léger et délicat.',
+      imgMannequin: 'assets/mannequin-blouse-blanche.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
       note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »',
@@ -828,6 +837,7 @@
       id: 'cardigan-maille', name: 'Cardigan en maille', price: '125 €', color: 'Écru',
       img: 'assets/cardigan-maille.webp', imgBack: 'assets/cardigan-maille-dos.webp',
       imgFabric: 'assets/matiere-cardigan-maille.webp', fabric: 'Grosse maille torsadée. Chaude et douce.',
+      imgMannequin: 'assets/mannequin-cardigan-maille.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Grosse maille torsadée, boutons bois, coupe droite. Le compagnon des matins frais.',
       note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »',
@@ -837,6 +847,7 @@
       id: 'pantalon-fluide', name: 'Pantalon fluide', price: '110 €', color: 'Beige sable',
       img: 'assets/pantalon-fluide.webp', imgBack: 'assets/pantalon-fluide-dos.webp',
       imgFabric: 'assets/matiere-pantalon-fluide.webp', fabric: 'Tissu tissé beige, toucher sec et fluide.',
+      imgMannequin: 'assets/mannequin-pantalon-fluide.webp',
       sizes: ['34', '36', '38', '40'],
       desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
       note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »',
@@ -846,6 +857,7 @@
       id: 'jupe-plissee', name: 'Jupe plissée', price: '95 €', color: 'Caramel',
       img: 'assets/jupe-plissee.webp', imgBack: 'assets/jupe-plissee-dos.webp',
       imgFabric: 'assets/matiere-jupe-plissee.webp', fabric: 'Satin plissé. Brillant, souple, très fluide.',
+      imgMannequin: 'assets/mannequin-jupe-plissee.webp',
       sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Satin plissé, taille élastiquée et tombé midi. Elle fait bouger une tenue très simple.',
       note: 'Ana : « Le caramel, cette année on en met partout. »',
@@ -860,12 +872,15 @@
     railX2: 0.392, railY2: 0.4618
   };
   var PULL_DISTANCE = 170;
-  /* Mannequin de la boutique : il porte une pièce du portant (la robe fleurie). */
+  /* Mannequin de la boutique : il montre la pièce survolée (robe fleurie au départ).
+     x, floor et h sont des fractions de l'illustration de fond ;
+     aspect est le cadre commun des photos du mannequin (object-fit: contain). */
   var MANNEQUIN = {
     garment: 'robe-fleurie',
     x: 0.43,
     floor: 0.664,
-    h: 0.29
+    h: 0.29,
+    aspect: 0.38
   };
 
   var shop = document.getElementById('shop');
@@ -891,8 +906,13 @@
   var zoomCatcher = document.getElementById('zoomCatcher');
   var zoomHud = document.getElementById('zoomHud');
   var zoomCaption = document.getElementById('zoomCaption');
-  var fabricChip = document.getElementById('fabricChip');
-  var fabricChipText = document.getElementById('fabricChipText');
+  var zoomNote = document.getElementById('zoomNote');
+  var zoomNoteKicker = document.getElementById('zoomNoteKicker');
+  var zoomNoteTitle = document.getElementById('zoomNoteTitle');
+  var zoomNoteText = document.getElementById('zoomNoteText');
+  var zoomArrow = document.getElementById('zoomArrow');
+  var zoomArrowLine = document.getElementById('zoomArrowLine');
+  var zoomArrowHead = document.getElementById('zoomArrowHead');
 
   var sheetImg = document.getElementById('sheetImg');
   var sheetName = document.getElementById('sheetName');
@@ -905,6 +925,8 @@
   var view = { vw: 0, vh: 0, dw: 0, dh: 0, ox: 0, oy: 0, minOx: 0, maxOx: 0 };
   var items = {};
   var pulledId = null;
+  var mannequinOutfit = MANNEQUIN.garment;
+  var lastToolsRight = 0;
   var drag = null;
   var pan = null;
   var cartCount = 0;
@@ -912,12 +934,20 @@
   var hintShown = false;
   var zoom = { open: false, mode: 'piece' };
   var fabricTimer = null;
+  var zoomNoteTimer = null;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(id) { for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i]; return null; }
   function railY(x) {
     return IMG.railY1 + (x - IMG.railX1) * ((IMG.railY2 - IMG.railY1) / (IMG.railX2 - IMG.railX1));
   }
+
+  /* Précharger les cinq tenues du mannequin (changement instantané au survol). */
+  GARMENTS.forEach(function (g) {
+    if (!g.imgMannequin) return;
+    var pre = new Image();
+    pre.src = g.imgMannequin;
+  });
 
   /* ---------- construire les pièces sur le portant ---------- */
   GARMENTS.forEach(function (g) {
@@ -944,7 +974,10 @@
     img.draggable = false;
     img.addEventListener('load', function () { placeItems(); });
     art.addEventListener('pointerenter', function (e) {
-      if (e.pointerType === 'mouse' && !itemsEl.classList.contains('has-active')) art.classList.add('is-hover');
+      if (e.pointerType === 'mouse' && !itemsEl.classList.contains('has-active')) {
+        art.classList.add('is-hover');
+        setMannequinOutfit(g.id);
+      }
     });
     art.addEventListener('pointerleave', function () { art.classList.remove('is-hover'); });
     front.appendChild(img);
@@ -1037,7 +1070,6 @@
 
   function placeItems() {
     if (!view.vw) return;
-    placeMannequin();
     for (var id in items) {
       var it = items[id], g = it.g, el = it.el;
       var cx = view.ox + g.x * view.dw;
@@ -1057,11 +1089,14 @@
         : aspectFront;
       var aspect = Math.max(aspectFront, aspectBack);
       el.style.width = (height * aspectFront).toFixed(1) + 'px';
+      var presenting = !!(pulledId && !zoom.open);
       var heroH = mobile ? view.vh * 0.62 : Math.min(view.vh * 0.78, 660);
-      var maxHeroW = mobile ? view.vw * 0.92 : Math.max(280, view.vw - 300);
+      var maxHeroW = mobile
+        ? view.vw * (presenting ? 0.64 : 0.92)
+        : Math.max(280, view.vw - 300);
       heroH = Math.min(heroH, maxHeroW / aspect);
       var scale = heroH / height;
-      var heroCx = view.vw * 0.5;
+      var heroCx = (mobile && presenting) ? view.vw * 0.38 : view.vw * 0.5;
       var heroTop = Math.max(mobile ? 70 : 54, (view.vh - heroH) * (mobile ? 0.46 : 0.5));
       el.style.setProperty('--dx', (heroCx - cx).toFixed(1) + 'px');
       el.style.setProperty('--dy', (heroTop - top).toFixed(1) + 'px');
@@ -1069,24 +1104,68 @@
       it.hero = { cx: heroCx, top: heroTop, height: heroH, aspectFront: aspectFront, aspectBack: aspectBack };
     }
     if (pulledId) placePieceTools();
+    placeMannequin();
   }
 
   function placeMannequin() {
     if (!view.vw) return;
-    var aspect = (mannequinImg.naturalWidth && mannequinImg.naturalHeight)
-      ? mannequinImg.naturalWidth / mannequinImg.naturalHeight
-      : 0.356;
     var mh = MANNEQUIN.h * view.dh;
-    var mw = mh * aspect;
-    mannequinEl.style.left = (view.ox + MANNEQUIN.x * view.dw).toFixed(1) + 'px';
-    mannequinEl.style.top = (view.oy + (MANNEQUIN.floor - MANNEQUIN.h) * view.dh).toFixed(1) + 'px';
+    var mw = mh * MANNEQUIN.aspect;
+    var left = view.ox + MANNEQUIN.x * view.dw;
+    var top = view.oy + (MANNEQUIN.floor - MANNEQUIN.h) * view.dh;
+
+    /* Pièce affichée en grand : le mannequin passe derrière elle, à droite. */
+    var it = pulledId ? items[pulledId] : null;
+    if (it && it.hero && !document.body.classList.contains('simple')) {
+      var hero = it.hero;
+      var aspect = it.el.classList.contains('fabric')
+        ? 1
+        : (it.el.classList.contains('flipped') ? hero.aspectBack : hero.aspectFront);
+      var pieceRight = hero.cx + (hero.height * aspect) / 2;
+      var mobile = view.vw < 760;
+      if (mobile) {
+        mh = Math.max(170, hero.height * 0.42);
+        mw = mh * MANNEQUIN.aspect;
+        var free = view.vw - 8 - pieceRight;
+        if (mw > free) {
+          mw = Math.max(48, free);
+          mh = mw / MANNEQUIN.aspect;
+        }
+        left = Math.min(pieceRight + mw / 2 + 4, view.vw - 6 - mw / 2);
+        top = Math.min(view.vh - 24, hero.top + hero.height + 22) - mh;
+      } else {
+        mh = Math.max(210, Math.min(330, hero.height * 0.5));
+        mw = mh * MANNEQUIN.aspect;
+        var toolsRect = pieceTools.getBoundingClientRect();
+        var toolsShown = toolsRect.width > 0 && toolsRect.height > 0;
+        if (toolsShown) lastToolsRight = toolsRect.right;
+        var rightOf = pieceRight + 16 + mw / 2;
+        if (lastToolsRight) rightOf = Math.max(rightOf, lastToolsRight + 18 + mw / 2);
+        left = Math.min(view.vw - 26 - mw / 2, rightOf);
+        top = Math.min(view.vh - 30, hero.top + hero.height + 26) - mh;
+      }
+    }
+
+    mannequinEl.style.left = left.toFixed(1) + 'px';
+    mannequinEl.style.top = top.toFixed(1) + 'px';
     mannequinEl.style.width = mw.toFixed(1) + 'px';
     mannequinEl.style.height = mh.toFixed(1) + 'px';
   }
 
+  function setMannequinOutfit(id) {
+    var g = byId(id);
+    if (!g || !g.imgMannequin) return;
+    if (mannequinOutfit === g.id) return;
+    mannequinOutfit = g.id;
+    mannequinImg.src = g.imgMannequin;
+    var cue = mannequinEl.querySelector('.cue');
+    if (cue) cue.textContent = g.name + ' · ' + g.price;
+    mannequinEl.setAttribute('aria-label', 'Mannequin — ' + g.name + ', ' + g.price + '. Voir la fiche.');
+  }
+
   mannequinImg.addEventListener('load', placeMannequin);
   mannequinEl.addEventListener('click', function () {
-    openGarment(MANNEQUIN.garment);
+    openGarment(mannequinOutfit);
     openSheet();
   });
 
@@ -1154,14 +1233,6 @@
   }
 
   function updateZoomUi() {
-    var it = pulledId ? items[pulledId] : null;
-    var fabric = !!(it && zoom.open && it.el.classList.contains('fabric'));
-    if (fabric) {
-      fabricChipText.textContent = it.g.fabric || '';
-      fabricChip.hidden = false;
-    } else {
-      fabricChip.hidden = true;
-    }
     zoomCaption.textContent = zoom.open ? 'Touchez pour revenir' : '';
   }
 
@@ -1171,6 +1242,7 @@
     items[pulledId].el.classList.toggle('flipped');
     updateZoomUi();
     placePieceTools();
+    placeMannequin();
   }
 
   function swapGarment(dir) {
@@ -1188,6 +1260,116 @@
 
   /* ---------- zoom / matière, dans la boutique ---------- */
   function zoomLevel() { return view.vw < 760 ? 1.45 : 1.6; }
+
+  function splitFabric(text) {
+    text = text || '';
+    var i = text.indexOf('. ');
+    if (i > 0) return { name: text.slice(0, i), desc: text.slice(i + 2) };
+    i = text.indexOf(', ');
+    if (i > 0) {
+      var d = text.slice(i + 2);
+      return { name: text.slice(0, i), desc: d.charAt(0).toUpperCase() + d.slice(1) };
+    }
+    return { name: 'La matière', desc: text };
+  }
+
+  function setZoomNoteContent(mode) {
+    var it = pulledId ? items[pulledId] : null;
+    if (!it) return;
+    var g = it.g;
+    if (mode === 'fabric') {
+      var f = splitFabric(g.fabric);
+      zoomNoteKicker.textContent = 'La matière · ' + g.name;
+      zoomNoteTitle.textContent = f.name;
+      zoomNoteText.textContent = f.desc;
+    } else {
+      zoomNoteKicker.textContent = 'La pièce';
+      zoomNoteTitle.textContent = g.name;
+      zoomNoteText.textContent = g.desc;
+    }
+  }
+
+  function zoomArrowTarget(mode) {
+    var it = pulledId ? items[pulledId] : null;
+    if (!it || !it.hero) return { x: view.vw * 0.5, y: view.vh * 0.35 };
+    var hero = it.hero, lvl = zoomLevel();
+    if (mode === 'fabric') {
+      var side = Math.min(hero.height, view.vw - 28) * lvl;
+      return { x: hero.cx - side * 0.26, y: hero.top + side * 0.34 };
+    }
+    var aspect = it.el.classList.contains('flipped') ? hero.aspectBack : hero.aspectFront;
+    var w = hero.height * aspect * lvl;
+    var h = hero.height * lvl;
+    return { x: hero.cx - w * 0.25, y: hero.top + h * 0.34 };
+  }
+
+  function drawZoomArrow(mode) {
+    var sx = zoomNote.offsetLeft + zoomNote.offsetWidth * 0.55;
+    var sy = zoomNote.offsetTop - 8;
+    var t = zoomArrowTarget(mode);
+    var tx = t.x, ty = t.y;
+    var dx = tx - sx, dy = ty - sy;
+    var c1x = sx + dx * 0.08;
+    var c1y = sy - Math.max(46, Math.abs(dy) * 0.42);
+    var c2x = tx - dx * 0.28;
+    var c2y = ty + Math.max(34, Math.abs(dy) * 0.22);
+    zoomArrowLine.setAttribute('d',
+      'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) +
+      ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) +
+      ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) +
+      ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1));
+    var ang = Math.atan2(ty - c2y, tx - c2x);
+    var len = 11, spread = 0.48;
+    var a1 = ang + Math.PI - spread, a2 = ang + Math.PI + spread;
+    var h1x = tx + len * Math.cos(a1), h1y = ty + len * Math.sin(a1);
+    var h2x = tx + len * Math.cos(a2), h2y = ty + len * Math.sin(a2);
+    zoomArrowHead.setAttribute('d',
+      'M' + h1x.toFixed(1) + ' ' + h1y.toFixed(1) +
+      ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1) +
+      ' L' + h2x.toFixed(1) + ' ' + h2y.toFixed(1));
+    var length = zoomArrowLine.getTotalLength();
+    zoomArrowLine.style.transition = 'none';
+    zoomArrowLine.style.strokeDasharray = length.toFixed(1) + ' ' + length.toFixed(1);
+    zoomArrowLine.style.strokeDashoffset = length.toFixed(1);
+    zoomArrowHead.style.transition = 'none';
+    zoomArrowHead.style.opacity = '0';
+    void zoomArrowLine.getBoundingClientRect();
+    zoomArrow.classList.add('is-shown');
+    zoomArrowLine.style.transition = 'stroke-dashoffset .8s cubic-bezier(.25,.7,.2,1) .05s';
+    zoomArrowLine.style.strokeDashoffset = '0';
+    zoomArrowHead.style.transition = 'opacity .25s ease .68s';
+    zoomArrowHead.style.opacity = '1';
+  }
+
+  function showZoomNote(mode, delay) {
+    clearTimeout(zoomNoteTimer);
+    zoomNote.classList.remove('is-shown');
+    zoomNote.setAttribute('aria-hidden', 'true');
+    zoomArrow.classList.remove('is-shown');
+    zoomArrowLine.style.transition = 'none';
+    zoomArrowLine.style.strokeDashoffset = '0';
+    zoomArrowHead.style.transition = 'none';
+    zoomArrowHead.style.opacity = '0';
+    setZoomNoteContent(mode);
+    zoomNoteTimer = setTimeout(function () {
+      if (!zoom.open) return;
+      zoomNote.classList.add('is-shown');
+      zoomNote.setAttribute('aria-hidden', 'false');
+      drawZoomArrow(mode);
+    }, delay);
+  }
+
+  function hideZoomNote() {
+    clearTimeout(zoomNoteTimer);
+    zoomNoteTimer = null;
+    zoomNote.classList.remove('is-shown');
+    zoomNote.setAttribute('aria-hidden', 'true');
+    zoomArrow.classList.remove('is-shown');
+    zoomArrowLine.style.transition = 'none';
+    zoomArrowLine.style.strokeDashoffset = '0';
+    zoomArrowHead.style.transition = 'none';
+    zoomArrowHead.style.opacity = '0';
+  }
 
   function openZoom(mode) {
     if (!pulledId || !items[pulledId]) return;
@@ -1215,12 +1397,15 @@
       el.classList.remove('fabric', 'fabric-entering');
     }
     updateZoomUi();
+    placeItems();
+    showZoomNote(zoom.mode, fabric ? 520 : 240);
   }
 
   function closeZoom() {
     if (!zoom.open) return;
     zoom.open = false;
     zoom.mode = 'piece';
+    hideZoomNote();
     clearTimeout(fabricTimer);
     fabricTimer = null;
     shop.classList.remove('zooming');
@@ -1236,7 +1421,7 @@
       el.style.removeProperty('--srot');
     }
     updateZoomUi();
-    placePieceTools();
+    placeItems();
   }
 
   zoomCatcher.addEventListener('click', function () {
@@ -1277,8 +1462,9 @@
     pulledId = id;
     resetParallax();
     fillSheet(it.g);
+    setMannequinOutfit(id);
     updateZoomUi();
-    placePieceTools();
+    placeItems();
     if (!hintShown) {
       hintShown = true;
       showToast("Touchez la pièce pour la retourner · glissez-la pour changer d'article", 4200);
@@ -1297,6 +1483,7 @@
     itemsEl.classList.remove('has-active');
     shop.classList.remove('has-active');
     closeSheet();
+    placeItems();
   }
 
   document.getElementById('sheetClose').addEventListener('click', closeSheet);
