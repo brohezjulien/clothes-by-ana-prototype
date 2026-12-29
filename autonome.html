@@ -294,7 +294,7 @@
     transition:filter .4s ease, transform .45s ease;
     -webkit-user-drag:none;
   }
-  .garment:hover img{
+  .garment.is-hover img{
     transform:translateY(-3px) rotate(.35deg);
     filter:drop-shadow(0 16px 16px rgba(49,33,18,.25));
   }
@@ -319,7 +319,7 @@
     transition:opacity .25s ease, transform .25s ease;
     white-space:nowrap;z-index:2;
   }
-  .garment:hover .cue{opacity:1;transform:translate(-50%,0)}
+  .garment.is-hover .cue{opacity:1;transform:translate(-50%,0)}
   .garments:not(.has-active) .garment:not(.is-out):not(.dragging).is-hover{
     transform:
       perspective(1200px)
@@ -1140,8 +1140,10 @@
      direction de fuite de la pièce, calculée depuis les deux tringles dans
      placeItems() et transmise par --rail-yaw. Au tirage, la pièce vient face à nous. */
   .garment[data-rail="left"],.garment[data-rail="right"]{--ry:var(--rail-yaw,0deg);--hry:0deg}
-  .garment[data-rail="left"]{--hx:52px}
-  .garment[data-rail="right"]{--hx:-52px}
+  /* au survol, la pièce s'écarte vers le bout proche du portant (et non vers la
+     pièce suivante) pour laisser voir celle qui est derrière elle */
+  .garment[data-rail="left"]{--hx:-76px}
+  .garment[data-rail="right"]{--hx:76px}
   .garment.is-out,.garment.zooming{--ry:0deg}
 
   /* header transparent, sur voile de dégradé */
@@ -2225,20 +2227,20 @@
       ],
       startX: 0.34,
       slots: [
-        { garment: 'robe-fleurie', rail: 'left', x: 0.040, h: 0.300 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.073, h: 0.272 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.106, h: 0.246 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.139, h: 0.222 },
-        { garment: 'pantalon-fluide', rail: 'left', x: 0.172, h: 0.200 },
-        { garment: 'robe-fleurie', rail: 'left', x: 0.205, h: 0.182 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.238, h: 0.166 },
-        { garment: 'blouse-blanche', rail: 'right', x: 0.660, h: 0.166 },
-        { garment: 'jupe-plissee', rail: 'right', x: 0.704, h: 0.182 },
-        { garment: 'robe-fleurie', rail: 'right', x: 0.748, h: 0.200 },
-        { garment: 'pantalon-fluide', rail: 'right', x: 0.792, h: 0.220 },
-        { garment: 'cardigan-maille', rail: 'right', x: 0.836, h: 0.242 },
-        { garment: 'blouse-blanche', rail: 'right', x: 0.880, h: 0.266 },
-        { garment: 'jupe-plissee', rail: 'right', x: 0.930, h: 0.292 }
+        { garment: 'robe-fleurie', rail: 'left', x: 0.040, h: 0.360 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.073, h: 0.343 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.106, h: 0.328 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.139, h: 0.313 },
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.172, h: 0.300 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.205, h: 0.289 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.238, h: 0.280 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.660, h: 0.280 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.704, h: 0.289 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.748, h: 0.300 },
+        { garment: 'pantalon-fluide', rail: 'right', x: 0.792, h: 0.312 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.836, h: 0.325 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.880, h: 0.340 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.930, h: 0.355 }
       ]
     },
     salle2: {
@@ -2259,20 +2261,20 @@
       ],
       startX: 0.34,
       slots: [
-        { garment: 'cardigan-maille', rail: 'left', x: 0.045, h: 0.300 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.085, h: 0.270 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.125, h: 0.244 },
-        { garment: 'robe-fleurie', rail: 'left', x: 0.165, h: 0.220 },
-        { garment: 'pantalon-fluide', rail: 'left', x: 0.205, h: 0.198 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.245, h: 0.180 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.282, h: 0.164 },
-        { garment: 'blouse-blanche', rail: 'right', x: 0.720, h: 0.166 },
-        { garment: 'robe-fleurie', rail: 'right', x: 0.760, h: 0.182 },
-        { garment: 'jupe-plissee', rail: 'right', x: 0.800, h: 0.200 },
-        { garment: 'cardigan-maille', rail: 'right', x: 0.840, h: 0.220 },
-        { garment: 'pantalon-fluide', rail: 'right', x: 0.880, h: 0.242 },
-        { garment: 'blouse-blanche', rail: 'right', x: 0.920, h: 0.266 },
-        { garment: 'robe-fleurie', rail: 'right', x: 0.958, h: 0.292 }
+        { garment: 'cardigan-maille', rail: 'left', x: 0.045, h: 0.360 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.085, h: 0.342 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.125, h: 0.326 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.165, h: 0.312 },
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.205, h: 0.299 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.245, h: 0.288 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.282, h: 0.278 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.720, h: 0.280 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.760, h: 0.289 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.800, h: 0.300 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.840, h: 0.312 },
+        { garment: 'pantalon-fluide', rail: 'right', x: 0.880, h: 0.325 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.920, h: 0.340 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.958, h: 0.355 }
       ]
     },
     salle3: {
@@ -2293,20 +2295,20 @@
       ],
       startX: 0.34,
       slots: [
-        { garment: 'robe-fleurie', rail: 'left', x: 0.045, h: 0.300 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.083, h: 0.272 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.121, h: 0.246 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.159, h: 0.222 },
-        { garment: 'pantalon-fluide', rail: 'left', x: 0.197, h: 0.200 },
-        { garment: 'robe-fleurie', rail: 'left', x: 0.235, h: 0.182 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.272, h: 0.166 },
-        { garment: 'jupe-plissee', rail: 'right', x: 0.727, h: 0.156 },
-        { garment: 'blouse-blanche', rail: 'right', x: 0.758, h: 0.172 },
-        { garment: 'robe-fleurie', rail: 'right', x: 0.790, h: 0.190 },
-        { garment: 'pantalon-fluide', rail: 'right', x: 0.821, h: 0.212 },
-        { garment: 'cardigan-maille', rail: 'right', x: 0.853, h: 0.236 },
-        { garment: 'jupe-plissee', rail: 'right', x: 0.884, h: 0.262 },
-        { garment: 'robe-fleurie', rail: 'right', x: 0.912, h: 0.288 }
+        { garment: 'robe-fleurie', rail: 'left', x: 0.045, h: 0.360 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.083, h: 0.343 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.121, h: 0.328 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.159, h: 0.313 },
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.197, h: 0.300 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.235, h: 0.289 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.272, h: 0.280 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.727, h: 0.274 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.758, h: 0.283 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.790, h: 0.294 },
+        { garment: 'pantalon-fluide', rail: 'right', x: 0.821, h: 0.307 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.853, h: 0.322 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.884, h: 0.337 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.912, h: 0.353 }
       ]
     }
   };
@@ -2495,13 +2497,6 @@
     img.alt = g.name;
     img.draggable = false;
     img.addEventListener('load', function () { placeItems(); });
-    art.addEventListener('pointerenter', function (e) {
-      if (e.pointerType === 'mouse' && !itemsEl.classList.contains('has-active')) {
-        art.classList.add('is-hover');
-        setMannequinOutfit(g.id);
-      }
-    });
-    art.addEventListener('pointerleave', function () { art.classList.remove('is-hover'); });
     front.appendChild(img);
     var back = document.createElement('div');
     back.className = 'face back';
@@ -2617,6 +2612,19 @@
   function placeItems() {
     if (!view.vw) return;
     if (itemsEl) itemsEl.style.setProperty('--rail-yaw', railYaw(activeRoom).toFixed(2) + 'deg');
+    /* ordre de profondeur strict : la pièce la plus proche de la caméra (plus haut
+       sur la tringle) doit toujours passer devant, sans égalité possible */
+    var depthList = [];
+    for (var id0 in items) {
+      var it0 = items[id0];
+      if (it0.room !== activeRoom) continue;
+      var dy0 = railY(activeRoom, it0.rail, it0.x);
+      it0._depthY = dy0;
+      depthList.push({ id: id0, y: dy0 });
+    }
+    depthList.sort(function (a, b) { return a.y - b.y; });
+    var depthRank = {};
+    for (var di = 0; di < depthList.length; di++) depthRank[depthList[di].id] = di;
     for (var id in items) {
       var it = items[id];
       if (it.room !== activeRoom) continue;
@@ -2627,8 +2635,9 @@
       el.style.left = cx.toFixed(1) + 'px';
       el.style.top = top.toFixed(1) + 'px';
       el.style.height = height.toFixed(1) + 'px';
-      /* les pièces les plus proches passent devant les plus lointaines */
-      el.style.zIndex = String(4 + Math.round(railY(activeRoom, it.rail, it.x) * 70));
+      /* z-index distinct par profondeur (les plus proches devant) */
+      var zr = depthRank[id];
+      el.style.zIndex = String(zr == null ? 4 : 4 + (depthList.length - zr) * 2);
 
       /* cible « pièce tirée » : grande, au centre de l'écran */
       var mobile = view.vw < 760;
@@ -3380,6 +3389,7 @@
   }
 
   function openGarment(id) {
+    clearHover();
     var slotId = null;
     if (byId(id)) {
       /* identifiant de produit (fiche, vue liste, mannequin) : d'abord dans la
@@ -3457,14 +3467,111 @@
     return best;
   }
 
+  /* ---------- survol au pixel près : les zones transparentes des détourés ne
+     doivent plus bloquer la pièce qui se trouve derrière ---------- */
+  var alphaMasks = {};
+  function alphaMaskFor(img) {
+    if (!img || !img.naturalWidth) return null;
+    var key = img.currentSrc || img.src;
+    if (alphaMasks[key]) return alphaMasks[key];
+    var w = Math.min(160, img.naturalWidth);
+    var h = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    var data;
+    try {
+      ctx.drawImage(img, 0, 0, w, h);
+      data = ctx.getImageData(0, 0, w, h).data;
+    } catch (err) { return null; }
+    var mask = { w: w, h: h, a: new Uint8Array(w * h) };
+    for (var i = 0, j = 3; i < mask.a.length; i++, j += 4) mask.a[i] = data[j];
+    alphaMasks[key] = mask;
+    return mask;
+  }
+  function pixelHitsGarment(it, x, y, rect) {
+    var el = it.el;
+    if (el.classList.contains('room-off') || !el.offsetParent) return false;
+    var img = it.img || el.querySelector('.face.front img');
+    var mask = alphaMaskFor(img);
+    if (!mask) return false;
+    var r = rect || img.getBoundingClientRect();
+    if (!r.width || !r.height || x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    var u = Math.min(mask.w - 1, Math.max(0, Math.floor((x - r.left) / r.width * mask.w)));
+    var v = Math.min(mask.h - 1, Math.max(0, Math.floor((y - r.top) / r.height * mask.h)));
+    return mask.a[v * mask.w + u] > 18;
+  }
+  function garmentAtPoint(x, y, currentOnly) {
+    var curEl = itemsEl.querySelector('.garment.is-hover');
+    var cur = curEl ? items[curEl.dataset.slot] : null;
+    var list = [];
+    for (var k in items) {
+      var it = items[k];
+      if (it.room !== activeRoom || it.el.classList.contains('room-off') || !it.el.offsetParent) continue;
+      list.push({
+        it: it,
+        z: parseFloat(getComputedStyle(it.el).zIndex) || 0,
+        depth: it._depthY == null ? 1 : it._depthY
+      });
+    }
+    if (currentOnly) {
+      list.sort(function (a, b) { return b.z - a.z; });
+      for (var i0 = 0; i0 < list.length; i0++) if (pixelHitsGarment(list[i0].it, x, y)) return list[i0].it.el;
+      return null;
+    }
+    list.sort(function (a, b) { return a.depth - b.depth; });
+    /* 1. la pièce actuellement tirée, si le pointeur est encore sur elle */
+    if (cur && pixelHitsGarment(cur, x, y)) return curEl;
+    /* 2. les autres pièces, au pixel visible le plus proche du regard */
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].it === cur) continue;
+      if (pixelHitsGarment(list[i].it, x, y)) return list[i].it.el;
+    }
+    /* 3. si le pointeur reste dans le contour que la pièce tirée occupait au repos,
+       on la garde ouverte : cela évite qu'elle revienne et reparte sans cesse */
+    if (cur && cur._restRect && pixelHitsGarment(cur, x, y, cur._restRect)) return curEl;
+    return null;
+  }
+  function clearHover() {
+    var hs = itemsEl.querySelectorAll('.garment.is-hover');
+    for (var i = 0; i < hs.length; i++) hs[i].classList.remove('is-hover');
+  }
+  function setHover(el) {
+    var current = itemsEl.querySelector('.garment.is-hover');
+    if (current === el) return;
+    if (current) current.classList.remove('is-hover');
+    if (el) {
+      var it = items[el.dataset.slot];
+      if (it) {
+        var img = it.img || el.querySelector('.face.front img');
+        if (img) {
+          var r = img.getBoundingClientRect();
+          it._restRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+        }
+        setMannequinOutfit(it.g.id);
+      }
+      el.classList.add('is-hover');
+    }
+  }
+  itemsEl.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    if (drag || zoom.open || itemsEl.classList.contains('has-active')) { clearHover(); return; }
+    setHover(garmentAtPoint(e.clientX, e.clientY));
+  }, { passive: true });
+  itemsEl.addEventListener('pointerleave', function () { clearHover(); });
+
   itemsEl.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    var art = e.target.closest ? e.target.closest('.garment') : null;
-    if (!art) return;
-    if (e.pointerType !== 'mouse') {
-      var near = nearestGarmentAt(e.clientX, e.clientY);
-      if (near) art = near;
+    var art = null;
+    if (e.pointerType === 'mouse') {
+      art = garmentAtPoint(e.clientX, e.clientY, true);
+      if (!art && e.target.closest) art = e.target.closest('.garment');
+    } else {
+      art = nearestGarmentAt(e.clientX, e.clientY);
     }
+    if (!art) return;
+    clearHover();
     var wasOut = art.classList.contains('is-out');
     drag = {
       pid: e.pointerId, el: art, slot: art.dataset.slot,
@@ -3473,7 +3580,6 @@
     };
     try { art.setPointerCapture(e.pointerId); } catch (err) {}
     art.classList.add(wasOut ? 'swiping' : 'dragging');
-    art.classList.remove('is-hover');
     resetParallax();
     if (e.cancelable) e.preventDefault();
   });
