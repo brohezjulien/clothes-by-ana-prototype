@@ -62,6 +62,7 @@
   .mark{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
   .mark img{height:clamp(24px,2.2vw,30px);width:auto;display:block}
   .top-right{display:flex;align-items:center;gap:10px}
+  .top-right{transition:opacity .35s ease}
   .proto{
     font-size:10px;
     font-weight:600;
@@ -653,6 +654,107 @@
   .swap-btn:hover{background:#fff;transform:translateY(-50%) scale(1.05)}
   .swap-prev{left:18px}
   .swap-next{right:18px}
+
+  /* ---------- page d'accueil : la vitrine du magasin ---------- */
+  .cover{
+    display:none;position:fixed;inset:0;z-index:49;
+    overflow:hidden;background:#e4dbcc;
+  }
+  .cover.is-shown{display:block}
+  .cover.is-leaving{pointer-events:none}
+  .cover-scene{
+    position:absolute;inset:0;z-index:1;
+    width:100%;height:100%;margin:0;padding:0;border:0;
+    background:#e4dbcc;cursor:zoom-in;overflow:hidden;display:block;
+  }
+  .cover-scene:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+  .cover-scene img{
+    width:100%;height:100%;
+    object-fit:cover;object-position:50% 50%;
+    transform-origin:42.5% 67%;
+    transition:transform 1.15s cubic-bezier(.25,.65,.25,1), filter .9s ease;
+    pointer-events:none;-webkit-user-drag:none;
+  }
+  .cover-scene:hover img{filter:brightness(1.035)}
+  .cover.is-leaving .cover-scene img{transform:scale(3.2);filter:brightness(1.07) saturate(1.02)}
+  .cover-scrim{
+    position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(to top,
+      rgba(20,14,9,.68) 0%, rgba(20,14,9,.36) 17%,
+      rgba(20,14,9,.04) 42%, rgba(20,14,9,0) 55%);
+    transition:opacity .35s ease;
+  }
+  .cover.is-leaving .cover-scrim{opacity:0}
+  .cover-copy{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;
+    display:flex;flex-direction:column;align-items:center;gap:11px;
+    padding:0 18px clamp(22px,4vh,42px);
+    pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .cover.is-leaving .cover-copy{opacity:0;transform:translateY(10px)}
+  .cover-hint{
+    margin:0;display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;line-height:1.2;color:#fff;
+    background:rgba(28,21,15,.52);border:1px solid rgba(255,255,255,.24);
+    border-radius:999px;padding:8px 15px;
+    backdrop-filter:blur(8px);
+  }
+  .cover-hint svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .cover-enter{
+    pointer-events:auto;cursor:pointer;
+    display:inline-flex;align-items:center;gap:12px;
+    padding:16px 27px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);
+    background:var(--accent);color:var(--accent-ink);
+    font-size:15px;font-weight:600;letter-spacing:.005em;
+    box-shadow:0 16px 40px rgba(20,12,5,.32);
+    transition:background .2s, transform .2s;
+    animation:coverEnterPulse 2.8s ease 1.2s 2;
+  }
+  .cover-enter:hover{background:#8c1e28;transform:translateY(-1px)}
+  .cover-enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  .cover-enter svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes coverEnterPulse{
+    0%{box-shadow:0 16px 40px rgba(20,12,5,.32),0 0 0 0 rgba(163,38,49,.5)}
+    60%{box-shadow:0 16px 40px rgba(20,12,5,.32),0 0 0 15px rgba(163,38,49,0)}
+    100%{box-shadow:0 16px 40px rgba(20,12,5,.32),0 0 0 0 rgba(163,38,49,0)}
+  }
+  .cover.is-leaving{animation:coverOut 1.2s ease both}
+  @keyframes coverOut{0%,55%{opacity:1}100%{opacity:0}}
+  .cover.is-returning{animation:coverReturnIn .4s ease both}
+  @keyframes coverReturnIn{from{opacity:0}to{opacity:1}}
+  .cover.is-returning .cover-scene img{
+    animation:vitrineReturn 1s cubic-bezier(.25,.65,.25,1) both;
+  }
+  @keyframes vitrineReturn{
+    0%{transform:scale(2.8);opacity:.35;filter:brightness(1.06)}
+    100%{transform:scale(1);opacity:1;filter:none}
+  }
+  .cover.is-returning .cover-copy{animation:coverCopyIn .5s ease .45s both}
+  @keyframes coverCopyIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .sr-only{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+    overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);
+    white-space:nowrap;border:0;
+  }
+  body.is-cover .top-right{opacity:0;visibility:hidden;pointer-events:none}
+  body.is-cover .shop-nav,
+  body.is-cover .scene-caption,
+  body.is-cover .swap-nav,
+  body.is-cover .piece-tools,
+  body.is-cover .zoom-hud,
+  body.is-cover .zoom-catcher{
+    opacity:0 !important;visibility:hidden !important;pointer-events:none !important;
+  }
+  /* ---------- la vitrine sur mobile ---------- */
+  @media (max-width:760px){
+    .cover-scene img{object-position:40% 50%;transform-origin:49% 66%}
+    .cover-copy{padding:0 14px 18px;gap:9px}
+    .cover-hint{font-size:11px;padding:7px 12px}
+    .cover-hint svg{width:13px;height:13px}
+    .cover-enter{padding:14px 22px;font-size:14px}
+  }
   /* ---------- mobile ---------- */
   @media (max-width:760px){
     .proto,.ghost{display:none}
@@ -721,10 +823,10 @@
   }
 </style>
 </head>
-<body>
+<body class="is-cover">
 
 <header class="top">
-  <a class="mark" href="#" aria-label="Clothes by Ana">
+  <a class="mark" href="#" aria-label="Clothes by Ana — retour à la vitrine" title="Retour à la vitrine">
     <img src="assets/logo-wordmark.svg" alt="Clothes by Ana">
   </a>
   <div class="top-right">
@@ -738,6 +840,24 @@
   </div>
 </header>
 
+<section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
+  <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
+  <button class="cover-scene" id="coverScene" type="button" aria-label="Zoomer sur la vitrine et entrer dans la boutique">
+    <img src="assets/vitrine-boutique.webp" alt="Façade de la boutique Clothes by Ana : une maison belge en crème avec une grande vitrine où trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige, et une blouse blanche avec une jupe plissée caramel. Le nom Clothes by Ana est inscrit au-dessus de la vitrine." draggable="false">
+  </button>
+  <div class="cover-scrim" aria-hidden="true"></div>
+  <div class="cover-copy">
+    <p class="cover-hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
+      Cliquez ou touchez la vitrine pour zoomer
+    </p>
+    <button class="cover-enter" id="coverEnter" type="button">
+      Entrer dans la boutique
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</section>
+
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
@@ -750,7 +870,8 @@
       </div>
     </div>
     <nav class="shop-nav" id="shopNav" aria-label="Circuler dans la boutique">
-      <div class="room-tabs" id="roomTabs" role="group" aria-label="Pièces de la boutique">
+      <div class="room-tabs" id="roomTabs" role="group" aria-label="La vitrine et les pièces de la boutique">
+        <button class="room-tab" id="roomTabVitrine" type="button" data-room="vitrine" aria-pressed="false">La vitrine</button>
         <button class="room-tab is-current" id="roomTabSalle1" type="button" data-room="salle1" aria-pressed="true">La boutique</button>
         <button class="room-tab" id="roomTabSalle2" type="button" data-room="salle2" aria-pressed="false">La seconde pièce</button>
       </div>
@@ -999,6 +1120,10 @@
   var roomTabs = document.getElementById('roomTabs');
   var focusRow = document.getElementById('focusRow');
   var sceneEyebrow = document.getElementById('sceneEyebrow');
+  var cover = document.getElementById('cover');
+  var coverScene = document.getElementById('coverScene');
+  var coverEnter = document.getElementById('coverEnter');
+  var markHome = document.querySelector('.mark');
   var itemsEl = document.getElementById('items');
   var mannequinEl = document.getElementById('mannequin');
   var mannequinImg = document.getElementById('mannequinImg');
@@ -1044,6 +1169,7 @@
   var drag = null;
   var pan = null;
   var panAnim = null;
+  var coverTimer = null;
   var cartCount = 0;
   var toastTimer = null;
   var hintShown = false;
@@ -1402,9 +1528,81 @@
   (function wireRooms() {
     var tabs = roomTabs.querySelectorAll('.room-tab');
     for (var i = 0; i < tabs.length; i++) {
-      tabs[i].addEventListener('click', function () { switchRoom(this.dataset.room); });
+      tabs[i].addEventListener('click', function () {
+        if (this.dataset.room === 'vitrine') showCover();
+        else switchRoom(this.dataset.room);
+      });
     }
   })();
+
+  /* ---------- la vitrine d'accueil : entrer dans la boutique en zoomant ---------- */
+  function setShopInert(on) {
+    if (!shop) return;
+    if (on) {
+      shop.setAttribute('aria-hidden', 'true');
+      shop.inert = true;
+    } else {
+      shop.removeAttribute('aria-hidden');
+      shop.inert = false;
+    }
+  }
+
+  function motionReduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function enterShop() {
+    if (!cover || !cover.classList.contains('is-shown') || cover.classList.contains('is-leaving')) return;
+    if (!document.body.classList.contains('is-cover')) return;
+    clearTimeout(coverTimer);
+    cover.classList.remove('is-returning');
+    cover.classList.add('is-leaving');
+    stopPanAnim();
+    toast.classList.remove('show');
+    coverTimer = setTimeout(function () {
+      cover.classList.remove('is-shown', 'is-leaving', 'is-returning');
+      document.body.classList.remove('is-cover');
+      setShopInert(false);
+      setTimeout(function () {
+        var currentTab = roomTabs.querySelector('.room-tab.is-current');
+        if (currentTab) currentTab.focus({ preventScroll: true });
+      }, 80);
+      coverTimer = null;
+    }, motionReduced() ? 80 : 1200);
+  }
+
+  function showCover() {
+    if (!cover) return;
+    if (zoom.open) closeZoom();
+    if (modal.classList.contains('open')) closeModal();
+    if (pulledId) closeGarment();
+    closeSheet();
+    toast.classList.remove('show');
+    stopPanAnim();
+    if (document.body.classList.contains('simple')) {
+      document.body.classList.remove('simple');
+      viewToggle.textContent = 'Vue liste';
+    }
+    clearTimeout(coverTimer);
+    setShopInert(true);
+    document.body.classList.add('is-cover');
+    cover.classList.remove('is-leaving');
+    cover.classList.add('is-shown', 'is-returning');
+    if (coverScene) coverScene.focus({ preventScroll: true });
+    coverTimer = setTimeout(function () {
+      cover.classList.remove('is-returning');
+      coverTimer = null;
+    }, motionReduced() ? 50 : 1050);
+  }
+
+  if (coverScene) coverScene.addEventListener('click', enterShop);
+  if (coverEnter) coverEnter.addEventListener('click', enterShop);
+  if (markHome) {
+    markHome.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!document.body.classList.contains('is-cover')) showCover();
+    });
+  }
 
   function placePieceTools() {
     if (!pulledId || !items[pulledId]) return;
@@ -1974,6 +2172,7 @@
   window.addEventListener('load', function () {
     layout(view.vw ? view.ox : undefined);
   });
+  if (document.body.classList.contains('is-cover')) setShopInert(true);
   updateRoomNav();
   layout();
   requestAnimationFrame(function () { layout(); });
