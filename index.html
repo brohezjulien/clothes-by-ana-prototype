@@ -165,8 +165,7 @@
   }
   .shop.has-active .shop-nav,
   .shop.zooming .shop-nav{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-6px)}
-  .room-tabs,
-  .focus-row{
+  .room-tabs{
     display:flex;align-items:center;gap:2px;
     padding:3px;border-radius:999px;
     background:rgba(251,247,240,.92);
@@ -182,14 +181,6 @@
   }
   .room-tab:hover{color:var(--ink)}
   .room-tab.is-current{background:var(--ink);color:var(--paper)}
-  .focus-row{padding:2px;background:rgba(251,247,240,.82);box-shadow:0 8px 20px rgba(30,20,10,.13)}
-  .focus-row:empty{display:none}
-  .focus-btn{
-    border:0;background:none;cursor:pointer;
-    font-size:11px;color:var(--muted);
-    padding:6px 11px;border-radius:999px;white-space:nowrap;
-  }
-  .focus-btn:hover{background:rgba(32,27,22,.07);color:var(--ink)}
   .garment.room-off{display:none !important}
   .garments{position:absolute;inset:0}
   .garment{
@@ -368,6 +359,7 @@
 
   .scene-caption{
     position:absolute;
+    -webkit-user-select:none;user-select:none;
     left:clamp(16px,3.4vw,48px);
     bottom:clamp(14px,2.6vh,28px);
     z-index:45;
@@ -869,7 +861,7 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v6.webp?v=6);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v10.webp?v=10);background-color:#b89a78}
   .cover-door-leaf{
     background-image:url(assets/porte-vitrine-v6.webp?v=6);
     transform-origin:100% 50%;
@@ -982,6 +974,7 @@
     white-space:nowrap;border:0;
   }
   body.is-cover .shop-nav,
+  body.is-cover .zone-nav,
   body.is-cover .scene-caption,
   body.is-cover .swap-nav,
   body.is-cover .piece-tools,
@@ -1018,7 +1011,6 @@
     .top{padding:14px 16px}
     .shop-nav{top:76px;gap:5px}
     .room-tab{font-size:11px;padding:7px 11px}
-    .focus-btn{font-size:10.5px;padding:5px 9px}
     .mobile-menu{padding:14px 20px 22px}
     .mobile-menu .nav-link{font-size:23px;padding:14px 2px}
     .toast{top:76px;bottom:auto;transform:translate(-50%,-14px)}
@@ -1090,7 +1082,6 @@
 
   @media (max-width:350px){
     .room-tab{font-size:10px;padding:7px 8px}
-    .focus-btn{font-size:10px;padding:5px 7px}
   }
 
   /* ================= boutique v4 — bohème éditoriale ================= */
@@ -1119,7 +1110,7 @@
   body.sheet-open .piece-tools,
   body.sheet-open .swap-nav{display:none !important}
   .nav-link:focus-visible{outline:none;text-decoration:underline;text-underline-offset:6px}
-  .room-tab:focus-visible,.focus-btn:focus-visible{outline:none;border-bottom:1px solid var(--cream)}
+  .room-tab:focus-visible{outline:none;border-bottom:1px solid var(--cream)}
   .modal-close:focus-visible,.icon-btn:focus-visible,.menu-close:focus-visible,
   .link-btn:focus-visible{outline:none;color:var(--copper)}
   .piece-tool:focus-visible,.chip-btn:focus-visible,.size:focus-visible{
@@ -1262,11 +1253,10 @@
   }
   .shop.has-active .shop-bg{filter:brightness(.42) saturate(.82)}
   .shop-nav{top:calc(var(--header-h, 74px) + 14px);gap:10px}
-  .room-tabs,.focus-row{
+  .room-tabs{
     background:none;border:0;box-shadow:none;backdrop-filter:none;border-radius:0;padding:0;
   }
   .room-tabs{gap:clamp(16px,2.2vw,30px)}
-  .focus-row{gap:18px}
   .room-tab{
     position:relative;padding:5px 0;border-radius:0;color:var(--cream-faint);
     font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;
@@ -1277,12 +1267,49 @@
   .room-tab.is-current::after{
     content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--cream);
   }
-  .focus-btn{
-    padding:3px 0;border-radius:0;color:var(--cream-faint);background:none;
-    font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;
-    text-shadow:0 1px 10px rgba(0,0,0,.6);border-bottom:1px solid transparent;
+
+  /* ---------- passer d'une zone à l'autre : flèches latérales ---------- */
+  .zone-nav{position:absolute;inset:0;z-index:48;pointer-events:none}
+  .zone-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    display:flex;align-items:center;gap:12px;
+    margin:0;padding:12px 8px;border:0;background:none;cursor:pointer;
+    color:var(--cream);pointer-events:auto;
+    transition:opacity .3s ease, visibility .3s ease;
   }
-  .focus-btn:hover{background:none;color:var(--cream);border-color:var(--cream-line)}
+  .zone-prev{left:clamp(8px,2.4vw,30px)}
+  .zone-next{right:clamp(8px,2.4vw,30px);flex-direction:row-reverse}
+  .zone-arrow-ico{
+    width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;line-height:1;
+    color:var(--cream);
+    border:1px solid rgba(242,232,214,.55);
+    background:rgba(10,8,6,.22);
+    box-shadow:0 1px 10px rgba(0,0,0,.25);
+    text-shadow:0 1px 8px rgba(0,0,0,.6);
+    transition:background .25s ease,border-color .25s ease,transform .25s ease;
+  }
+  .zone-arrow-label{
+    font-size:9.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--cream-soft,rgba(242,232,214,.9));
+    text-shadow:0 1px 10px rgba(0,0,0,.75),0 0 18px rgba(0,0,0,.45);
+    white-space:nowrap;
+    transition:color .25s ease;
+  }
+  .zone-arrow:hover .zone-arrow-ico{background:rgba(242,232,214,.18);border-color:rgba(242,232,214,.95)}
+  .zone-arrow:hover .zone-arrow-label{color:var(--cream)}
+  .zone-arrow:focus-visible{outline:none}
+  .zone-arrow:focus-visible .zone-arrow-ico{border-color:var(--cream);box-shadow:0 0 0 2px rgba(242,232,214,.28)}
+  .shop.has-active .zone-nav,
+  .shop.zooming .zone-nav{opacity:0;visibility:hidden;pointer-events:none}
+  @media (max-width:760px){
+    .zone-arrow-label{display:none}
+    .zone-arrow{padding:8px 6px;gap:0}
+    .zone-arrow-ico{width:40px;height:40px;flex-basis:40px;font-size:16px}
+    .zone-prev{left:5px}
+    .zone-next{right:5px}
+  }
 
   /* légende de la scène : un dégradé, pas une carte */
   .scene-caption{
@@ -1589,8 +1616,6 @@
     .shop-nav{top:calc(var(--header-h, 64px) + 12px);gap:8px}
     .room-tabs{gap:15px}
     .room-tab{font-size:8.8px;letter-spacing:.14em;padding:4px 0}
-    .focus-row{gap:13px}
-    .focus-btn{font-size:8.5px;letter-spacing:.12em}
     .scene-caption{
       left:0;right:0;bottom:0;display:block;width:auto;max-width:none;
       padding:76px 20px 20px;border-radius:0;
@@ -1644,8 +1669,6 @@
   @media (max-width:360px){
     .room-tabs{gap:10px}
     .room-tab{font-size:8.2px;letter-spacing:.1em}
-    .focus-row{gap:9px}
-    .focus-btn{font-size:8px}
   }
 
   /* ================= boutique v5 — la pièce et ses actions autour ================= */
@@ -1874,7 +1897,7 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v9.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre, lambris de chêne, sol en béton ciré, portants noirs à roulettes près des fenêtres, table en chêne au centre et salon bohème à droite." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v10.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, lambris de chêne, sol en béton ciré, portants noirs à roulettes près des fenêtres, table en chêne au centre, mannequin et salon bohème à droite." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
@@ -1889,18 +1912,27 @@
         <button class="room-tab" id="roomTabSalle3" type="button" data-room="salle3" aria-pressed="false">Le cœur</button>
         <button class="room-tab" id="roomTabSalle4" type="button" data-room="salle4" aria-pressed="false">Le salon</button>
       </div>
-      <div class="focus-row" id="focusRow" role="group" aria-label="Passer d'une zone à l'autre"></div>
     </nav>
+    <div class="zone-nav" id="zoneNav" aria-label="Passer d'une zone à l'autre">
+      <button class="zone-arrow zone-prev" id="zonePrev" type="button" aria-label="Zone précédente">
+        <span class="zone-arrow-ico" aria-hidden="true">←</span>
+        <span class="zone-arrow-label" id="zonePrevLabel"></span>
+      </button>
+      <button class="zone-arrow zone-next" id="zoneNext" type="button" aria-label="Zone suivante">
+        <span class="zone-arrow-label" id="zoneNextLabel"></span>
+        <span class="zone-arrow-ico" aria-hidden="true">→</span>
+      </button>
+    </div>
     <div class="scene-caption" id="caption">
       <div class="cap-left">
         <p class="eyebrow" id="sceneEyebrow">Le magasin</p>
         <h1 id="sceneTitle">Choisissez une zone.</h1>
       </div>
       <div class="cap-right">
-        <p class="lede">Un seul grand magasin : les portants, le cœur, le salon. Choisissez une zone, la caméra s'y déplace ; touchez une pièce pour la sortir de sa tringle.</p>
+        <p class="lede">Un seul grand magasin : les portants, le cœur, le salon. Choisissez une zone ou faites glisser la scène ; touchez une pièce pour la sortir de sa tringle.</p>
         <ul class="hints">
           <li><span aria-hidden="true">✋</span> Touchez une pièce</li>
-          <li><span aria-hidden="true">→</span> Choisissez une zone</li>
+          <li><span aria-hidden="true">↔</span> Glissez pour changer de zone</li>
           <li><span aria-hidden="true">↗</span> Tirez-la vers vous</li>
         </ul>
         <p class="fine">Retrait à Huy · Livraison · Retours 14 jours</p>
@@ -2033,7 +2065,7 @@
 <div class="modal" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about-card" role="document">
     <button class="modal-close" id="aboutClose" type="button" aria-label="Fermer">×</button>
-    <img src="assets/boutique-panorama-v9.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, lambris de chêne, portants noirs, table en chêne et salon bohème dans un seul volume continu.">
+    <img src="assets/boutique-panorama-v10.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, lambris de chêne, portants noirs, table en chêne et salon bohème dans un seul volume continu.">
     <div class="modal-copy">
       <img class="modal-logo" src="assets/logo-badge-cream.svg" alt="Logo Clothes by Ana">
       <p class="eyebrow">À propos de nous</p>
@@ -2249,10 +2281,10 @@
       label: 'Le cœur',
       eyebrow: 'Le cœur',
       title: 'Touchez une pièce ou le mannequin.',
-      zoom: 2.1,
+      zoom: 1.85,
       zoomMobile: 1.35,
       startX: 0.50,
-      camY: 0.61,
+      camY: 0.59,
       rails: {
         left: { x1: 0.513, y1: 0.445, x2: 0.601, y2: 0.407, f1: 0.721, f2: 0.760, out: 'right' }
       },
@@ -2308,7 +2340,7 @@
   };
   var ROOM_KEYS = ['salle1', 'salle2', 'salle3', 'salle4'];
   var activeRoom = 'salle1';
-  var MANNEQUIN = { x: 0.500, floor: 0.820, h: 0.300, aspect: 0.38 };
+  var MANNEQUIN = { x: 0.465, floor: 0.820, h: 0.380, aspect: 0.38 };
 
 
   var shop = document.getElementById('shop');
@@ -2316,7 +2348,10 @@
   var bg = document.getElementById('shopBg');
   var shopNav = document.getElementById('shopNav');
   var roomTabs = document.getElementById('roomTabs');
-  var focusRow = document.getElementById('focusRow');
+  var zonePrev = document.getElementById('zonePrev');
+  var zoneNext = document.getElementById('zoneNext');
+  var zonePrevLabel = document.getElementById('zonePrevLabel');
+  var zoneNextLabel = document.getElementById('zoneNextLabel');
   var sceneEyebrow = document.getElementById('sceneEyebrow');
   var sceneTitle = document.getElementById('sceneTitle');
   var cover = document.getElementById('cover');
@@ -2818,16 +2853,22 @@
       tabs[i].classList.toggle('is-current', on);
       tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    focusRow.textContent = '';
-    var room = ROOMS[activeRoom];
-    (room.focus || []).forEach(function (f) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'focus-btn';
-      b.textContent = f.label;
-      b.addEventListener('click', function () { switchRoom(f.room); });
-      focusRow.appendChild(b);
-    });
+    /* les grandes flèches latérales : précédent / suivant */
+    var navMap = {
+      salle1: ['salle2', 'salle4'],
+      salle2: ['salle1', 'salle3'],
+      salle3: ['salle2', 'salle4'],
+      salle4: ['salle3', 'salle1']
+    };
+    var pair = navMap[activeRoom] || navMap.salle1;
+    if (zonePrev && zoneNext) {
+      zonePrev.dataset.room = pair[0];
+      zoneNext.dataset.room = pair[1];
+      if (zonePrevLabel) zonePrevLabel.textContent = ROOMS[pair[0]].label;
+      if (zoneNextLabel) zoneNextLabel.textContent = ROOMS[pair[1]].label;
+      zonePrev.setAttribute('aria-label', 'Aller vers ' + ROOMS[pair[0]].label);
+      zoneNext.setAttribute('aria-label', 'Aller vers ' + ROOMS[pair[1]].label);
+    }
   }
 
   function switchRoom(key, instant) {
@@ -2859,6 +2900,9 @@
       });
     }
   })();
+
+  if (zonePrev) zonePrev.addEventListener('click', function () { if (this.dataset.room) switchRoom(this.dataset.room); });
+  if (zoneNext) zoneNext.addEventListener('click', function () { if (this.dataset.room) switchRoom(this.dataset.room); });
 
   /* ---------- la vitrine d'accueil : porte, zooms et entrée ---------- */
   function setShopInert(on) {
@@ -3678,9 +3722,9 @@
   shop.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (zoom.open) return;
-    if (e.target.closest && (e.target.closest('.garment') || e.target.closest('button') || e.target.closest('.scene-caption'))) return;
+    if (e.target.closest && (e.target.closest('.garment') || e.target.closest('button'))) return;
     stopPanAnim();
-    pan = { pid: e.pointerId, x0: e.clientX, ox0: view.ox, moved: false };
+    pan = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, ox0: view.ox, moved: false, dx: 0, dy: 0 };
     try { shop.setPointerCapture(e.pointerId); } catch (err) {}
     shop.classList.add('panning');
   });
@@ -3688,6 +3732,8 @@
   shop.addEventListener('pointermove', function (e) {
     if (pan && e.pointerId === pan.pid) {
       var dx = e.clientX - pan.x0;
+      pan.dx = dx;
+      pan.dy = e.clientY - pan.y0;
       if (Math.abs(dx) > 6) pan.moved = true;
       if (view.minOx < view.maxOx) {
         var nextOx = clamp(pan.ox0 + dx, view.minOx, view.maxOx);
@@ -3705,9 +3751,15 @@
   function endPan(e) {
     if (!pan || (e && e.pointerId !== pan.pid)) return;
     var wasClick = !pan.moved;
+    var dx = pan.dx || 0, dy = pan.dy || 0;
     pan = null;
     shop.classList.remove('panning');
     if (wasClick && pulledId) closeGarment();
+    else if (!pulledId && !zoom.open && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      /* glisser la scène vers la gauche fait défiler vers la zone suivante */
+      var btn = dx < 0 ? zoneNext : zonePrev;
+      if (btn && btn.dataset.room && btn.dataset.room !== activeRoom) switchRoom(btn.dataset.room);
+    }
   }
   shop.addEventListener('pointerup', endPan);
   shop.addEventListener('pointercancel', endPan);
