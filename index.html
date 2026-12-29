@@ -187,9 +187,6 @@
     --p:0;
     --rest-ry:0deg;
     --ry:var(--rest-ry,0deg);
-    --hx:0px;
-    --hy:0px;
-    --hry:0deg;
     position:absolute;
     top:0;left:0;
     height:100px;
@@ -211,9 +208,8 @@
     touch-action:none;
     outline:none;
   }
-  /* Au repos, le cintre est perpendiculaire à sa tringle ; le survol fait
-     sortir la pièce le long de la normale à la tringle (variables --hx/--hy,
-     calculées par placeItems) et la remet face à nous. */
+  /* Au repos, le cintre est perpendiculaire à sa tringle. Le survol ne déplace
+     plus la pièce (halo et nom seulement) ; au clic, elle vient face à nous. */
   .garment.is-out,
   .garment.zooming{--ry:0deg}
   .garment .flipper{
@@ -281,8 +277,7 @@
     -webkit-user-drag:none;
   }
   .garment.is-hover img{
-    transform:translateY(-3px) rotate(.35deg);
-    filter:drop-shadow(0 16px 16px rgba(49,33,18,.25));
+    filter:brightness(1.1) saturate(1.04) drop-shadow(0 16px 16px rgba(49,33,18,.25)) drop-shadow(0 0 22px rgba(255,238,204,.62));
   }
   .garment:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:10px}
   .garment.dragging{transition:none;z-index:70 !important;cursor:grabbing}
@@ -306,16 +301,6 @@
     white-space:nowrap;z-index:2;
   }
   .garment.is-hover .cue{opacity:1;transform:translate(-50%,0)}
-  .garments:not(.has-active) .garment:not(.is-out):not(.dragging).is-hover{
-    transform:
-      perspective(1200px)
-      translate(-50%, 0)
-      translateX(var(--hx)) translateY(calc(-3px + var(--hy, 0px)))
-      rotateY(var(--hry))
-      scale(1.05);
-    z-index:50 !important;
-    transition:transform .32s cubic-bezier(.22,.86,.25,1.04), opacity .4s ease, filter .4s ease;
-  }
 
   /* ---------- mannequin près du miroir ---------- */
   .mannequin{
@@ -861,9 +846,9 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v11.webp?v=11);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v12.webp?v=12);background-color:#b89a78}
   .cover-door-leaf{
-    background-image:url(assets/porte-vitrine-v11.webp?v=11);
+    background-image:url(assets/porte-vitrine-v12.webp?v=12);
     transform-origin:100% 50%;
     transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
     backface-visibility:hidden;
@@ -1121,8 +1106,7 @@
   .btn:focus-visible{outline:1px solid var(--cream);outline-offset:3px}
 
   /* Les cintres sont perpendiculaires à leur tringle. L'angle de repos
-     (--rest-ry) et le sens de sortie (--hx/--hy, perpendiculaire à la tringle
-     vers l'allée) sont calculés pièce par pièce dans placeItems() depuis la
+     (--rest-ry) est calculé pièce par pièce dans placeItems() depuis la
      perspective de chaque tringle. Au tirage, la pièce vient face à nous. */
   .garment.is-out,.garment.zooming{--ry:0deg}
 
@@ -1864,17 +1848,17 @@
 <section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
   <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
   <div class="cover-world" id="coverWorld">
-    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v11.webp?v=11b" alt="Façade de la boutique Clothes by Ana : maison belge en crème, volets sauge, enseigne « Clothes by Ana » et son badge. La grande vitrine, la verrière et la porte montrent le même magasin bohème : plafond anthracite, mur de pierre avec étagères de sacs et d'écharpes, lambris de chêne, portants noirs de vêtements clairs, suspensions en rotin et sol en béton ciré. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel." draggable="false">
-    <button class="cover-hot" type="button" data-cx="0.288" data-cy="0.690" style="left:25.2%;top:58.2%;width:7.2%;height:21%" aria-label="Voir la robe fleurie dans la vitrine">
+    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v12.webp?v=12" alt="Façade de la boutique Clothes by Ana : maison belge en crème, volets sauge, enseigne « Clothes by Ana » et son badge, grande vitrine et entrée vitrée avec sa porte. La vitrine, la verrière de l'entrée et la porte montrent le même magasin bohème : plafond anthracite, mur de pierre avec étagères de sacs et d'écharpes, portants noirs de vêtements clairs, suspensions en rotin et sol en béton ciré. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel." draggable="false">
+    <button class="cover-hot" type="button" data-cx="0.289" data-cy="0.690" style="left:25%;top:59%;width:7.8%;height:20.5%" aria-label="Voir la robe fleurie dans la vitrine">
       <span class="cover-hot-label">Robe fleurie</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.357" data-cy="0.690" style="left:31.8%;top:58.2%;width:8.2%;height:21%" aria-label="Voir le cardigan et le pantalon dans la vitrine">
+    <button class="cover-hot" type="button" data-cx="0.402" data-cy="0.690" style="left:36.5%;top:58%;width:7.5%;height:21.5%" aria-label="Voir le cardigan et le pantalon dans la vitrine">
       <span class="cover-hot-label">Cardigan &amp; pantalon</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.423" data-cy="0.690" style="left:38.8%;top:58.2%;width:7%;height:21%" aria-label="Voir la blouse et la jupe dans la vitrine">
+    <button class="cover-hot" type="button" data-cx="0.458" data-cy="0.690" style="left:43.0%;top:58%;width:5.2%;height:21.5%" aria-label="Voir la blouse et la jupe dans la vitrine">
       <span class="cover-hot-label">Blouse &amp; jupe</span>
     </button>
-    <button class="cover-door" id="coverDoor" type="button" style="left:69.5%;top:56.7%;width:9.4%;height:24.5%" aria-label="Ouvrir la porte et entrer dans la boutique">
+    <button class="cover-door" id="coverDoor" type="button" style="left:67%;top:58.2%;width:9.3%;height:27.7%" aria-label="Ouvrir la porte et entrer dans la boutique">
       <span class="cover-door-inside" aria-hidden="true"></span>
       <span class="cover-door-leaf" aria-hidden="true"></span>
     </button>
@@ -2293,7 +2277,7 @@
       title: 'Touchez une pièce ou le mannequin.',
       zoom: 1.85,
       zoomMobile: 1.35,
-      startX: 0.50,
+      startX: 0.40,
       camY: 0.59,
       rails: {
         left: { x1: 0.513, y1: 0.445, x2: 0.601, y2: 0.407, f1: 0.721, f2: 0.760, out: 'right' }
@@ -2350,7 +2334,7 @@
   };
   var ROOM_KEYS = ['salle1', 'salle2', 'salle3', 'salle4'];
   var activeRoom = 'salle1';
-  var MANNEQUIN = { x: 0.465, floor: 0.820, h: 0.380, aspect: 0.38 };
+  var MANNEQUIN = { x: 0.400, floor: 0.820, h: 0.380, aspect: 0.38 };
 
 
   var shop = document.getElementById('shop');
@@ -2506,6 +2490,25 @@
       });
     });
   });
+
+  /* Les pièces du premier plan ne doivent pas cacher les tringles : on
+     comprime la croissance des tailles avec la profondeur, par tringle. */
+  var RAIL_H = {};
+  RACK_SLOTS.forEach(function (slot) {
+    var k = slot.room + '|' + slot.rail;
+    if (!RAIL_H[k]) RAIL_H[k] = { min: slot.h, max: slot.h };
+    RAIL_H[k].min = Math.min(RAIL_H[k].min, slot.h);
+    RAIL_H[k].max = Math.max(RAIL_H[k].max, slot.h);
+  });
+  function railDepthH(it) {
+    var rng = RAIL_H[it.room + '|' + it.rail];
+    if (!rng || rng.max <= rng.min) return it.h;
+    var cap = 1.16;
+    var allowed = rng.min * (cap - 1);
+    var span = rng.max - rng.min;
+    var f = span > 0 ? Math.min(1, allowed / span) : 1;
+    return rng.min + (it.h - rng.min) * f;
+  }
 
   /* Précharger les cinq tenues du mannequin (changement instantané au survol). */
   GARMENTS.forEach(function (g) {
@@ -2692,12 +2695,6 @@
     railGeos[cacheKey] = geo;
     return geo;
   }
-  function railExit(geo, x, yCenter) {
-    var dx = (geo.vxOut - x) * IMG.w;
-    var dy = (HORIZON_Y - yCenter) * IMG.h;
-    var len = Math.sqrt(dx * dx + dy * dy) || 1;
-    return { x: dx / len, y: dy / len };
-  }
 
   function placeItems() {
     if (!view.vw) return;
@@ -2718,7 +2715,7 @@
       var g = it.g, el = it.el;
       var cx = view.ox + it.x * view.dw;
       var top = view.oy + railY(it.room, it.rail, it.x) * view.dh;
-      var height = it.h * view.dh;
+      var height = railDepthH(it) * view.dh;
       el.style.left = cx.toFixed(1) + 'px';
       el.style.top = top.toFixed(1) + 'px';
       el.style.height = height.toFixed(1) + 'px';
@@ -2728,12 +2725,6 @@
       /* au repos, le cintre est perpendiculaire à sa tringle */
       var geo = railGeo(it.room, it.rail);
       el.style.setProperty('--rest-ry', geo.yaw.toFixed(2) + 'deg');
-      /* sortie : perpendiculaire à la tringle, vers l'allée */
-      var dir = railExit(geo, it.x, railY(it.room, it.rail, it.x) + it.h * 0.45);
-      var slide = Math.min(58, Math.max(28, height * 0.16));
-      el.style.setProperty('--hx', (dir.x * slide).toFixed(1) + 'px');
-      el.style.setProperty('--hy', (dir.y * slide).toFixed(1) + 'px');
-
       /* cible « pièce tirée » : grande, au centre de l'écran */
       var mobile = view.vw < 760;
       var aspectFront = (it.img.naturalWidth && it.img.naturalHeight)
@@ -2944,7 +2935,7 @@
     coverWorld.style.height = dh.toFixed(1) + 'px';
     coverWorld.style.left = ox.toFixed(1) + 'px';
     coverWorld.style.top = oy.toFixed(1) + 'px';
-    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '74.2% 69.0%');
+    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '71.6% 72.0%');
   }
 
   function positionCoverZoom(cx, cy) {
