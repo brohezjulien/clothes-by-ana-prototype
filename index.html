@@ -861,9 +861,9 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v10.webp?v=10);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v11.webp?v=11);background-color:#b89a78}
   .cover-door-leaf{
-    background-image:url(assets/porte-vitrine-v6.webp?v=6);
+    background-image:url(assets/porte-vitrine-v11.webp?v=11);
     transform-origin:100% 50%;
     transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
     backface-visibility:hidden;
@@ -1228,7 +1228,19 @@
     letter-spacing:.16em;text-transform:uppercase;top:-34px;
     text-shadow:0 0 2px rgba(0,0,0,.95),0 1px 4px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6);
   }
-  .cover-hot:hover,.cover-hot:focus-visible{background:rgba(10,8,6,.18);box-shadow:none}
+  .cover-hot:hover,.cover-hot:focus-visible{background:none;box-shadow:none}
+  /* au survol, les vêtements de la vitrine s'illuminent (pas de pastille de zoom) */
+  .cover-hot::before{
+    content:"";position:absolute;inset:-7% -10%;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 46%, rgba(255,250,235,.46) 0%, rgba(255,247,228,.16) 42%, rgba(255,247,228,0) 70%);
+    -webkit-backdrop-filter:brightness(1.45) saturate(1.07);
+    backdrop-filter:brightness(1.45) saturate(1.07);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 46%, #000 32%, rgba(0,0,0,.55) 58%, transparent 78%);
+    mask-image:radial-gradient(ellipse at 50% 46%, #000 32%, rgba(0,0,0,.55) 58%, transparent 78%);
+    opacity:0;transition:opacity .35s ease;
+  }
+  .cover-hot:hover::before,.cover-hot:focus-visible::before{opacity:1}
+  .cover-hot:hover .cover-hot-label,.cover-hot:focus-visible .cover-hot-label{opacity:1;transform:translate(-50%,0)}
   .cover-zoom{background:rgba(8,6,4,.88);backdrop-filter:blur(12px)}
   .cover-zoom-card{
     width:min(470px,100%);background:none;border-radius:0;padding:0;
@@ -1852,30 +1864,28 @@
 <section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
   <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
   <div class="cover-world" id="coverWorld">
-    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v6.webp?v=6" alt="Façade de la boutique Clothes by Ana : une maison belge en crème, volets sauge et enseigne « Clothes by Ana ». Dans la grande vitrine et derrière la porte vitrée, le nouvel intérieur bohème (plafond sombre, lambris de chêne, arche de pierre, rotin, béton ciré) ; trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige, et une blouse blanche avec une jupe plissée caramel." draggable="false">
-    <button class="cover-hot" type="button" data-cx="0.300" data-cy="0.695" style="left:26.75%;top:58.25%;width:6.5%;height:22.5%" aria-label="Zoomer sur la robe fleurie dans la vitrine">
-      <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
+    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v11.webp?v=11b" alt="Façade de la boutique Clothes by Ana : maison belge en crème, volets sauge, enseigne « Clothes by Ana » et son badge. La grande vitrine, la verrière et la porte montrent le même magasin bohème : plafond anthracite, mur de pierre avec étagères de sacs et d'écharpes, lambris de chêne, portants noirs de vêtements clairs, suspensions en rotin et sol en béton ciré. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel." draggable="false">
+    <button class="cover-hot" type="button" data-cx="0.288" data-cy="0.690" style="left:25.2%;top:58.2%;width:7.2%;height:21%" aria-label="Voir la robe fleurie dans la vitrine">
       <span class="cover-hot-label">Robe fleurie</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.371" data-cy="0.693" style="left:33.75%;top:58.05%;width:6.5%;height:22.5%" aria-label="Zoomer sur le cardigan et le pantalon dans la vitrine">
-      <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
+    <button class="cover-hot" type="button" data-cx="0.357" data-cy="0.690" style="left:31.8%;top:58.2%;width:8.2%;height:21%" aria-label="Voir le cardigan et le pantalon dans la vitrine">
       <span class="cover-hot-label">Cardigan &amp; pantalon</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.441" data-cy="0.690" style="left:40.75%;top:57.75%;width:6.5%;height:22.5%" aria-label="Zoomer sur la blouse et la jupe dans la vitrine">
-      <span class="cover-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg></span>
+    <button class="cover-hot" type="button" data-cx="0.423" data-cy="0.690" style="left:38.8%;top:58.2%;width:7%;height:21%" aria-label="Voir la blouse et la jupe dans la vitrine">
       <span class="cover-hot-label">Blouse &amp; jupe</span>
     </button>
-    <button class="cover-door" id="coverDoor" type="button" style="left:67.6%;top:58.2%;width:9.5%;height:27%" aria-label="Ouvrir la porte et entrer dans la boutique">
+    <button class="cover-door" id="coverDoor" type="button" style="left:69.5%;top:56.7%;width:9.4%;height:24.5%" aria-label="Ouvrir la porte et entrer dans la boutique">
       <span class="cover-door-inside" aria-hidden="true"></span>
       <span class="cover-door-leaf" aria-hidden="true"></span>
     </button>
+  </div>
   </div>
   <div class="cover-scrim" aria-hidden="true"></div>
   <div class="cover-copy">
     <p class="cover-hint">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
-      <span class="hint-desktop">Survolez la vitrine pour zoomer · la porte s'ouvre, cliquez pour entrer</span>
-      <span class="hint-mobile">Touchez un mannequin pour zoomer · le bouton pour entrer</span>
+      <span class="hint-desktop">Survolez les vêtements · cliquez pour zoomer · la porte s'ouvre, cliquez pour entrer</span>
+      <span class="hint-mobile">Touchez un vêtement pour zoomer · le bouton pour entrer</span>
     </p>
     <button class="cover-enter" id="coverEnter" type="button">
       Entrer dans la boutique
@@ -2934,7 +2944,7 @@
     coverWorld.style.height = dh.toFixed(1) + 'px';
     coverWorld.style.left = ox.toFixed(1) + 'px';
     coverWorld.style.top = oy.toFixed(1) + 'px';
-    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '72.3% 71.5%');
+    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '74.2% 69.0%');
   }
 
   function positionCoverZoom(cx, cy) {
