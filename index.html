@@ -136,19 +136,43 @@
     -webkit-user-drag:none;
   }
   .shop.has-active .shop-bg{filter:brightness(.84) saturate(.9)}
-  .wall-logo{
-    position:absolute;z-index:1;
-    pointer-events:none;
-    mix-blend-mode:multiply;
-    opacity:.9;
-    transform:translate(-50%,-50%) perspective(1200px) rotateY(-13deg) rotateZ(-1.2deg);
-    transform-origin:50% 50%;
-    transition:filter .6s ease, opacity .6s ease;
-    animation:wallLogoIn 1.1s ease .45s both;
-    -webkit-user-drag:none;
+  /* ---------- circuler dans la boutique : pièces + repères ---------- */
+  .shop-nav{
+    position:absolute;top:82px;left:50%;z-index:54;
+    transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    max-width:calc(100% - 20px);
+    transition:opacity .35s ease, transform .35s ease;
   }
-  @keyframes wallLogoIn{from{opacity:0}to{opacity:.9}}
-  .shop.has-active .wall-logo{filter:brightness(.84) saturate(.9)}
+  .shop.has-active .shop-nav,
+  .shop.zooming .shop-nav{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-6px)}
+  .room-tabs,
+  .focus-row{
+    display:flex;align-items:center;gap:2px;
+    padding:3px;border-radius:999px;
+    background:rgba(251,247,240,.92);
+    border:1px solid rgba(32,27,22,.08);
+    box-shadow:0 10px 26px rgba(30,20,10,.16);
+    backdrop-filter:blur(12px);
+  }
+  .room-tab{
+    border:0;background:none;cursor:pointer;
+    font-size:12px;font-weight:500;color:var(--muted);
+    padding:7px 14px;border-radius:999px;white-space:nowrap;
+    transition:background .25s,color .25s;
+  }
+  .room-tab:hover{color:var(--ink)}
+  .room-tab.is-current{background:var(--ink);color:var(--paper)}
+  .focus-row{padding:2px;background:rgba(251,247,240,.82);box-shadow:0 8px 20px rgba(30,20,10,.13)}
+  .focus-row:empty{display:none}
+  .shop:not(.can-pan) .focus-row{display:none}
+  .focus-btn{
+    border:0;background:none;cursor:pointer;
+    font-size:11px;color:var(--muted);
+    padding:6px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .focus-btn:hover{background:rgba(32,27,22,.07);color:var(--ink)}
+  .garment.room-off{display:none !important}
   .garments{position:absolute;inset:0}
   .garment{
     --p:0;
@@ -249,7 +273,7 @@
   .garment.is-out .cue,
   .garment.dragging .cue{opacity:0}
   .garments.has-active .garment:not(.is-out):not(.dragging){opacity:.26;filter:saturate(.7);pointer-events:auto}
-  .garments.has-active .garment:not(.is-out) .cue{display:none}
+  .garments.has-active .garment .cue{display:none}
   .cue{
     position:absolute;left:50%;top:34%;
     transform:translate(-50%,4px);
@@ -633,6 +657,9 @@
   @media (max-width:760px){
     .proto,.ghost{display:none}
     .top{padding:14px 16px}
+    .shop-nav{top:62px;gap:5px}
+    .room-tab{font-size:11px;padding:7px 11px}
+    .focus-btn{font-size:10.5px;padding:5px 9px}
     .pill{padding:8px 13px;font-size:12px}
     .scene-caption{
       left:12px;right:12px;bottom:12px;
@@ -715,7 +742,6 @@
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
       <img class="shop-bg" id="shopBg" src="assets/boutique-perspective.webp" alt="Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond." draggable="false">
-      <img class="wall-logo" id="wallLogo" src="assets/logo-badge.svg" alt="" aria-hidden="true" draggable="false">
       <div class="garments" id="items">
         <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
@@ -723,9 +749,16 @@
         </button>
       </div>
     </div>
+    <nav class="shop-nav" id="shopNav" aria-label="Circuler dans la boutique">
+      <div class="room-tabs" id="roomTabs" role="group" aria-label="Pièces de la boutique">
+        <button class="room-tab is-current" id="roomTabSalle1" type="button" data-room="salle1" aria-pressed="true">La boutique</button>
+        <button class="room-tab" id="roomTabSalle2" type="button" data-room="salle2" aria-pressed="false">La seconde pièce</button>
+      </div>
+      <div class="focus-row" id="focusRow" role="group" aria-label="Aller directement à un endroit de la pièce"></div>
+    </nav>
     <div class="scene-caption" id="caption">
       <div class="cap-left">
-        <p class="eyebrow">La boutique</p>
+        <p class="eyebrow" id="sceneEyebrow">La boutique</p>
         <h1>Touchez une pièce du portant.</h1>
       </div>
       <div class="cap-right">
@@ -840,8 +873,7 @@
       imgMannequin: 'assets/mannequin-robe-fleurie.webp',
       sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Une robe midi à fleurs, volants discrets et taille élastiquée. Douce, légère, à porter dès les beaux jours.',
-      note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »',
-      x: 0.075, h: 0.330
+      note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »'
     },
     {
       id: 'blouse-blanche', name: 'Blouse blanche', price: '85 €', color: 'Blanc cassé',
@@ -850,8 +882,7 @@
       imgMannequin: 'assets/mannequin-blouse-blanche.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
-      note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »',
-      x: 0.135, h: 0.250
+      note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »'
     },
     {
       id: 'cardigan-maille', name: 'Cardigan en maille', price: '125 €', color: 'Écru',
@@ -860,8 +891,7 @@
       imgMannequin: 'assets/mannequin-cardigan-maille.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Grosse maille torsadée, boutons bois, coupe droite. Le compagnon des matins frais.',
-      note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »',
-      x: 0.215, h: 0.210
+      note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »'
     },
     {
       id: 'pantalon-fluide', name: 'Pantalon fluide', price: '110 €', color: 'Beige sable',
@@ -870,8 +900,7 @@
       imgMannequin: 'assets/mannequin-pantalon-fluide.webp',
       sizes: ['34', '36', '38', '40'],
       desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
-      note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »',
-      x: 0.295, h: 0.190
+      note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »'
     },
     {
       id: 'jupe-plissee', name: 'Jupe plissée', price: '95 €', color: 'Caramel',
@@ -880,35 +909,96 @@
       imgMannequin: 'assets/mannequin-jupe-plissee.webp',
       sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Satin plissé, taille élastiquée et tombé midi. Elle fait bouger une tenue très simple.',
-      note: 'Ana : « Le caramel, cette année on en met partout. »',
-      x: 0.355, h: 0.160
+      note: 'Ana : « Le caramel, cette année on en met partout. »'
     }
   ];
 
-  /* Repères mesurés sur l'illustration (image 2496 × 1664). */
-  var IMG = {
-    w: 2496, h: 1664,
-    railX1: 0.0, railY1: 0.3167,
-    railX2: 0.392, railY2: 0.4618
-  };
+  /* Repères mesurés sur les illustrations (2496 × 1664). */
+  var IMG = { w: 2496, h: 1664 };
   var PULL_DISTANCE = 170;
-  /* Mannequin de la boutique : il montre la pièce survolée (robe fleurie au départ).
-     x, floor et h sont des fractions de l'illustration de fond ;
-     aspect est le cadre commun des photos du mannequin (object-fit: contain). */
-  var MANNEQUIN = {
-    garment: 'robe-fleurie',
-    x: 0.43,
-    floor: 0.664,
-    h: 0.29,
-    aspect: 0.38
+
+  /* Les deux pièces de la boutique. Pour chacune :
+     - bg / bgAlt : illustration de fond (logo déjà fondu dans le mur de droite) ;
+     - rails : lignes des tringles (x1,y1 → x2,y2 en fractions de l'image) ;
+     - mannequin : x, floor et h en fractions ; aspect = cadre commun des photos ;
+     - slots : emplacements des pièces (rail, x, h) ;
+     - focus : raccourcis de déplacement (visibles seulement si la scène dépasse
+       la largeur de l'écran, surtout sur téléphone). */
+  var ROOMS = {
+    salle1: {
+      key: 'salle1',
+      label: 'La boutique',
+      eyebrow: 'La boutique',
+      bg: 'assets/boutique-perspective.webp',
+      bgAlt: "Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond.",
+      rails: {
+        left: { x1: 0.0, y1: 0.3167, x2: 0.392, y2: 0.4618 }
+      },
+      mannequin: { x: 0.43, floor: 0.664, h: 0.29, aspect: 0.38 },
+      focus: [
+        { label: 'Le portant', x: 0.20 },
+        { label: 'Le mannequin', x: 0.43 }
+      ],
+      slots: [
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.045, h: 0.300 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.075, h: 0.330 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.105, h: 0.265 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.135, h: 0.250 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.175, h: 0.242 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.215, h: 0.210 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.255, h: 0.202 },
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.295, h: 0.190 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.325, h: 0.176 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.355, h: 0.160 }
+      ]
+    },
+    salle2: {
+      key: 'salle2',
+      label: 'La seconde pièce',
+      eyebrow: 'La seconde pièce',
+      bg: 'assets/boutique-seconde.webp',
+      bgAlt: "Seconde pièce de la boutique, plus grande : deux longues tringles noires le long des murs gauche et droit, un miroir et une banquette de travertin au fond.",
+      rails: {
+        left: { x1: 0.095, y1: 0.3898, x2: 0.366, y2: 0.4654 },
+        right: { x1: 0.66, y1: 0.4574, x2: 0.906, y2: 0.3894 }
+      },
+      mannequin: { x: 0.48, floor: 0.735, h: 0.25, aspect: 0.38 },
+      focus: [
+        { label: 'Tringle gauche', x: 0.255 },
+        { label: 'Le mannequin', x: 0.48 },
+        { label: 'Tringle droite', x: 0.785 }
+      ],
+      slots: [
+        { garment: 'pantalon-fluide', rail: 'left', x: 0.175, h: 0.255 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.200, h: 0.235 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.225, h: 0.215 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.250, h: 0.195 },
+        { garment: 'cardigan-maille', rail: 'left', x: 0.275, h: 0.178 },
+        { garment: 'robe-fleurie', rail: 'left', x: 0.300, h: 0.163 },
+        { garment: 'blouse-blanche', rail: 'left', x: 0.325, h: 0.150 },
+        { garment: 'jupe-plissee', rail: 'left', x: 0.350, h: 0.138 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.680, h: 0.135 },
+        { garment: 'pantalon-fluide', rail: 'right', x: 0.710, h: 0.151 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.740, h: 0.168 },
+        { garment: 'jupe-plissee', rail: 'right', x: 0.769, h: 0.185 },
+        { garment: 'blouse-blanche', rail: 'right', x: 0.799, h: 0.201 },
+        { garment: 'cardigan-maille', rail: 'right', x: 0.828, h: 0.218 },
+        { garment: 'pantalon-fluide', rail: 'right', x: 0.858, h: 0.234 },
+        { garment: 'robe-fleurie', rail: 'right', x: 0.888, h: 0.251 }
+      ]
+    }
   };
-  /* Logo du magasin sur le mur de droite (centre et hauteur en fractions). */
-  var WALL_LOGO = { x: 0.775, y: 0.28, h: 0.15 };
+  var ROOM_KEYS = ['salle1', 'salle2'];
+  var activeRoom = 'salle1';
+  var MANNEQUIN = ROOMS[activeRoom].mannequin;
 
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
-  var wallLogo = document.getElementById('wallLogo');
+  var shopNav = document.getElementById('shopNav');
+  var roomTabs = document.getElementById('roomTabs');
+  var focusRow = document.getElementById('focusRow');
+  var sceneEyebrow = document.getElementById('sceneEyebrow');
   var itemsEl = document.getElementById('items');
   var mannequinEl = document.getElementById('mannequin');
   var mannequinImg = document.getElementById('mannequinImg');
@@ -949,10 +1039,11 @@
   var view = { vw: 0, vh: 0, dw: 0, dh: 0, ox: 0, oy: 0, minOx: 0, maxOx: 0 };
   var items = {};
   var pulledId = null;
-  var mannequinOutfit = MANNEQUIN.garment;
+  var mannequinOutfit = 'robe-fleurie';
   var lastToolsRight = 0;
   var drag = null;
   var pan = null;
+  var panAnim = null;
   var cartCount = 0;
   var toastTimer = null;
   var hintShown = false;
@@ -963,40 +1054,40 @@
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(id) { for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i]; return null; }
-  function railY(x) {
-    return IMG.railY1 + (x - IMG.railX1) * ((IMG.railY2 - IMG.railY1) / (IMG.railX2 - IMG.railX1));
+  function railY(roomKey, railName, x) {
+    var rails = ROOMS[roomKey].rails;
+    var rail = rails[railName] || rails.left;
+    return rail.y1 + (x - rail.x1) * ((rail.y2 - rail.y1) / (rail.x2 - rail.x1));
   }
 
-  /* La tringle est remplie pour la démo : les cinq pièces du catalogue sont
+  /* Les tringles sont remplies pour la démo : les cinq pièces du catalogue sont
      réutilisées plusieurs fois, en alternance, à des tailles adaptées à la
-     profondeur. Les clés des emplacements supplémentaires sont uniques
-     (« robe-fleurie~2 »…) ; le catalogue et la vue liste gardent les 5 pièces. */
-  var EXTRA_RACK = [
-    { garment: 'pantalon-fluide', x: 0.045, h: 0.300 },
-    { garment: 'jupe-plissee', x: 0.105, h: 0.265 },
-    { garment: 'robe-fleurie', x: 0.175, h: 0.242 },
-    { garment: 'blouse-blanche', x: 0.255, h: 0.202 },
-    { garment: 'cardigan-maille', x: 0.325, h: 0.176 }
-  ];
+     profondeur. Les clés des emplacements supplémentaires de la première pièce
+     sont « robe-fleurie~2 »… ; celles de la seconde pièce sont préfixées
+     (« salle2-left-1 »…). Le catalogue et la vue liste gardent les 5 pièces. */
   var RACK_SLOTS = [];
-  (function buildRackSlots() {
+  ROOM_KEYS.forEach(function (rk) {
     var counts = {};
-    GARMENTS.forEach(function (g) {
-      counts[g.id] = 1;
-      RACK_SLOTS.push({ key: g.id, garment: g.id, x: g.x, h: g.h });
-    });
-    EXTRA_RACK.forEach(function (extra) {
-      var g = byId(extra.garment);
-      if (!g) return;
-      counts[extra.garment] = (counts[extra.garment] || 1) + 1;
+    ROOMS[rk].slots.forEach(function (slot, index) {
+      var key;
+      if (rk === 'salle1') {
+        counts[slot.garment] = (counts[slot.garment] || 0) + 1;
+        key = counts[slot.garment] === 1 ? slot.garment : slot.garment + '~' + counts[slot.garment];
+      } else {
+        key = rk + '-' + slot.rail + '-' + (index + 1);
+      }
       RACK_SLOTS.push({
-        key: extra.garment + '~' + counts[extra.garment],
-        garment: extra.garment,
-        x: extra.x,
-        h: extra.h
+        key: key, room: rk, rail: slot.rail || 'left',
+        garment: slot.garment, x: slot.x, h: slot.h
       });
     });
-  })();
+  });
+
+  /* Précharger les deux décors (changement de pièce instantané). */
+  ROOM_KEYS.forEach(function (rk) {
+    var pre = new Image();
+    pre.src = ROOMS[rk].bg;
+  });
 
   /* Précharger les cinq tenues du mannequin (changement instantané au survol). */
   GARMENTS.forEach(function (g) {
@@ -1013,6 +1104,9 @@
     art.className = 'garment';
     art.dataset.id = g.id;
     art.dataset.slot = slot.key;
+    art.dataset.room = slot.room;
+    art.dataset.rail = slot.rail;
+    if (slot.room !== activeRoom) art.classList.add('room-off');
     art.tabIndex = 0;
     art.setAttribute('role', 'button');
     art.setAttribute('aria-label', g.name + ', ' + g.price + '. Tirer vers soi ou appuyer pour ouvrir la pièce.');
@@ -1063,7 +1157,10 @@
     art.appendChild(fabricShot);
     art.appendChild(cue);
     itemsEl.appendChild(art);
-    items[slot.key] = { el: art, img: img, imgBack: imgBack, g: g, x: slot.x, h: slot.h };
+    items[slot.key] = {
+      el: art, img: img, imgBack: imgBack, g: g,
+      room: slot.room, rail: slot.rail, x: slot.x, h: slot.h
+    };
   });
 
   /* ---------- construire la vue liste ---------- */
@@ -1098,6 +1195,7 @@
 
   /* ---------- mise en page de la scène ---------- */
   function computeView(requestedOx) {
+    stopPanAnim();
     var vw = shop.clientWidth, vh = shop.clientHeight;
     if (!vw || !vh) return;
     var scale = Math.max(vw / IMG.w, vh / IMG.h);
@@ -1130,9 +1228,11 @@
   function placeItems() {
     if (!view.vw) return;
     for (var id in items) {
-      var it = items[id], g = it.g, el = it.el;
+      var it = items[id];
+      if (it.room !== activeRoom) continue;
+      var g = it.g, el = it.el;
       var cx = view.ox + it.x * view.dw;
-      var top = view.oy + railY(it.x) * view.dh;
+      var top = view.oy + railY(activeRoom, it.rail, it.x) * view.dh;
       var height = it.h * view.dh;
       el.style.left = cx.toFixed(1) + 'px';
       el.style.top = top.toFixed(1) + 'px';
@@ -1164,16 +1264,6 @@
     }
     if (pulledId) placePieceTools();
     placeMannequin();
-    placeWallLogo();
-  }
-
-  function placeWallLogo() {
-    if (!view.vw) return;
-    var lh = WALL_LOGO.h * view.dh;
-    wallLogo.style.left = (view.ox + WALL_LOGO.x * view.dw).toFixed(1) + 'px';
-    wallLogo.style.top = (view.oy + WALL_LOGO.y * view.dh).toFixed(1) + 'px';
-    wallLogo.style.width = lh.toFixed(1) + 'px';
-    wallLogo.style.height = lh.toFixed(1) + 'px';
   }
 
   function placeMannequin() {
@@ -1239,6 +1329,82 @@
   });
 
   function layout(requestedOx) { computeView(requestedOx); }
+
+  /* ---------- circuler dans la boutique : pièces et raccourcis ---------- */
+  function stopPanAnim() {
+    if (panAnim) { cancelAnimationFrame(panAnim.raf); panAnim = null; }
+  }
+
+  function setViewOx(ox) {
+    view.ox = clamp(ox, view.minOx, view.maxOx);
+    bg.style.left = view.ox.toFixed(1) + 'px';
+    placeItems();
+  }
+
+  function focusOn(xf) {
+    if (!view.vw || view.dw <= view.vw + 1) return;
+    if (zoom.open) return;
+    stopPanAnim();
+    var target = clamp(view.vw / 2 - xf * view.dw, view.minOx, view.maxOx);
+    var start = view.ox;
+    if (Math.abs(target - start) < 1) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { setViewOx(target); return; }
+    var t0 = performance.now(), dur = 560;
+    function step(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - t, 3);
+      setViewOx(start + (target - start) * e);
+      if (t < 1) panAnim = { raf: requestAnimationFrame(step) };
+      else panAnim = null;
+    }
+    panAnim = { raf: requestAnimationFrame(step) };
+  }
+
+  function updateRoomNav() {
+    var tabs = roomTabs.querySelectorAll('.room-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].dataset.room === activeRoom;
+      tabs[i].classList.toggle('is-current', on);
+      tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    focusRow.textContent = '';
+    var room = ROOMS[activeRoom];
+    (room.focus || []).forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'focus-btn';
+      b.textContent = f.label;
+      b.addEventListener('click', function () { focusOn(f.x); });
+      focusRow.appendChild(b);
+    });
+  }
+
+  function switchRoom(key) {
+    if (!ROOMS[key] || key === activeRoom) return;
+    if (zoom.open) closeZoom();
+    closeSheet();
+    if (pulledId) closeGarment();
+    stopPanAnim();
+    if (view.vw) ROOMS[activeRoom].lastOx = view.ox;
+    activeRoom = key;
+    var room = ROOMS[activeRoom];
+    MANNEQUIN = room.mannequin;
+    bg.src = room.bg;
+    bg.alt = room.bgAlt;
+    for (var k in items) items[k].el.classList.toggle('room-off', items[k].room !== activeRoom);
+    if (sceneEyebrow) sceneEyebrow.textContent = room.eyebrow;
+    shop.setAttribute('aria-label', room.eyebrow + ' — Clothes by Ana, vue en perspective');
+    updateRoomNav();
+    layout(typeof room.lastOx === 'number' ? room.lastOx : undefined);
+  }
+
+  (function wireRooms() {
+    var tabs = roomTabs.querySelectorAll('.room-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () { switchRoom(this.dataset.room); });
+    }
+  })();
 
   function placePieceTools() {
     if (!pulledId || !items[pulledId]) return;
@@ -1541,14 +1707,27 @@
   }
 
   function openGarment(id) {
-    var it = items[id];
-    if (!it) {
-      /* identifiant de produit (fiche, vue liste, mannequin) : prendre la
-         première occurrence de cette pièce sur le portant. */
+    var slotId = null;
+    if (byId(id)) {
+      /* identifiant de produit (fiche, vue liste, mannequin) : d'abord dans la
+         pièce où l'on se trouve, sinon dans la première pièce qui le propose. */
       for (var k in items) {
-        if (items[k].g.id === id) { id = k; it = items[k]; break; }
+        if (items[k].room === activeRoom && items[k].g.id === id) { slotId = k; break; }
       }
+      if (!slotId) {
+        for (var r = 0; r < ROOM_KEYS.length && !slotId; r++) {
+          for (var k2 in items) {
+            if (items[k2].room === ROOM_KEYS[r] && items[k2].g.id === id) { slotId = k2; break; }
+          }
+        }
+      }
+    } else if (items[id]) {
+      slotId = id;
     }
+    if (!slotId) return;
+    if (items[slotId].room !== activeRoom) switchRoom(items[slotId].room);
+    var it = items[slotId];
+    id = slotId;
     if (!it) return;
     if (zoom.open) closeZoom();
     closeSheet();
@@ -1673,6 +1852,7 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (zoom.open) return;
     if (e.target.closest && (e.target.closest('.garment') || e.target.closest('button') || e.target.closest('.scene-caption'))) return;
+    stopPanAnim();
     pan = { pid: e.pointerId, x0: e.clientX, ox0: view.ox, moved: false };
     try { shop.setPointerCapture(e.pointerId); } catch (err) {}
     shop.classList.add('panning');
@@ -1788,8 +1968,13 @@
   });
 
   /* ---------- démarrage ---------- */
-  window.addEventListener('resize', function () { layout(); });
-  window.addEventListener('load', function () { layout(); });
+  window.addEventListener('resize', function () {
+    layout(view.vw ? view.ox : undefined);
+  });
+  window.addEventListener('load', function () {
+    layout(view.vw ? view.ox : undefined);
+  });
+  updateRoomNav();
   layout();
   requestAnimationFrame(function () { layout(); });
 })();
