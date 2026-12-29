@@ -136,6 +136,19 @@
     -webkit-user-drag:none;
   }
   .shop.has-active .shop-bg{filter:brightness(.84) saturate(.9)}
+  .wall-logo{
+    position:absolute;z-index:1;
+    pointer-events:none;
+    mix-blend-mode:multiply;
+    opacity:.9;
+    transform:translate(-50%,-50%) perspective(1200px) rotateY(-13deg) rotateZ(-1.2deg);
+    transform-origin:50% 50%;
+    transition:filter .6s ease, opacity .6s ease;
+    animation:wallLogoIn 1.1s ease .45s both;
+    -webkit-user-drag:none;
+  }
+  @keyframes wallLogoIn{from{opacity:0}to{opacity:.9}}
+  .shop.has-active .wall-logo{filter:brightness(.84) saturate(.9)}
   .garments{position:absolute;inset:0}
   .garment{
     --p:0;
@@ -524,11 +537,16 @@
     opacity:0;transition:opacity .25s ease;
   }
   .zoom-arrow.is-shown{opacity:1}
+  .zoom-arrow path,
+  .zoom-arrow-tip{
+    filter:drop-shadow(0 1px 1.4px rgba(20,14,9,.7)) drop-shadow(0 0 3px rgba(20,14,9,.35));
+  }
   .zoom-arrow path{
-    fill:none;stroke:var(--accent);stroke-width:1.7;
+    fill:none;stroke:#fff;stroke-width:3;
     stroke-linecap:round;stroke-linejoin:round;
   }
-  .zoom-arrow-head{opacity:0}
+  .zoom-arrow-head{opacity:0;transition:opacity .25s ease}
+  .zoom-arrow-tip{fill:#fff;stroke:none;opacity:0}
   .zoom-note{
     position:absolute;z-index:58;
     left:clamp(16px,3.4vw,48px);
@@ -697,6 +715,7 @@
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
       <img class="shop-bg" id="shopBg" src="assets/boutique-perspective.webp" alt="Intérieur d'une boutique de vêtements en perspective : un portant le long du mur, un miroir et une banquette au fond." draggable="false">
+      <img class="wall-logo" id="wallLogo" src="assets/logo-badge.svg" alt="" aria-hidden="true" draggable="false">
       <div class="garments" id="items">
         <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
@@ -730,6 +749,7 @@
     <svg class="zoom-arrow" id="zoomArrow" aria-hidden="true">
       <path id="zoomArrowLine" d=""></path>
       <path class="zoom-arrow-head" id="zoomArrowHead" d=""></path>
+      <circle class="zoom-arrow-tip" id="zoomArrowTip" r="3.4" cx="0" cy="0"></circle>
     </svg>
     <aside class="zoom-note" id="zoomNote" aria-hidden="true">
       <span class="zoom-note-kicker" id="zoomNoteKicker"></span>
@@ -882,10 +902,13 @@
     h: 0.29,
     aspect: 0.38
   };
+  /* Logo du magasin sur le mur de droite (centre et hauteur en fractions). */
+  var WALL_LOGO = { x: 0.775, y: 0.28, h: 0.15 };
 
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
+  var wallLogo = document.getElementById('wallLogo');
   var itemsEl = document.getElementById('items');
   var mannequinEl = document.getElementById('mannequin');
   var mannequinImg = document.getElementById('mannequinImg');
@@ -913,6 +936,7 @@
   var zoomArrow = document.getElementById('zoomArrow');
   var zoomArrowLine = document.getElementById('zoomArrowLine');
   var zoomArrowHead = document.getElementById('zoomArrowHead');
+  var zoomArrowTip = document.getElementById('zoomArrowTip');
 
   var sheetImg = document.getElementById('sheetImg');
   var sheetName = document.getElementById('sheetName');
@@ -935,12 +959,44 @@
   var zoom = { open: false, mode: 'piece' };
   var fabricTimer = null;
   var zoomNoteTimer = null;
+  var zoomArrowRaf = null;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(id) { for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === id) return GARMENTS[i]; return null; }
   function railY(x) {
     return IMG.railY1 + (x - IMG.railX1) * ((IMG.railY2 - IMG.railY1) / (IMG.railX2 - IMG.railX1));
   }
+
+  /* La tringle est remplie pour la démo : les cinq pièces du catalogue sont
+     réutilisées plusieurs fois, en alternance, à des tailles adaptées à la
+     profondeur. Les clés des emplacements supplémentaires sont uniques
+     (« robe-fleurie~2 »…) ; le catalogue et la vue liste gardent les 5 pièces. */
+  var EXTRA_RACK = [
+    { garment: 'pantalon-fluide', x: 0.045, h: 0.300 },
+    { garment: 'jupe-plissee', x: 0.105, h: 0.265 },
+    { garment: 'robe-fleurie', x: 0.175, h: 0.242 },
+    { garment: 'blouse-blanche', x: 0.255, h: 0.202 },
+    { garment: 'cardigan-maille', x: 0.325, h: 0.176 }
+  ];
+  var RACK_SLOTS = [];
+  (function buildRackSlots() {
+    var counts = {};
+    GARMENTS.forEach(function (g) {
+      counts[g.id] = 1;
+      RACK_SLOTS.push({ key: g.id, garment: g.id, x: g.x, h: g.h });
+    });
+    EXTRA_RACK.forEach(function (extra) {
+      var g = byId(extra.garment);
+      if (!g) return;
+      counts[extra.garment] = (counts[extra.garment] || 1) + 1;
+      RACK_SLOTS.push({
+        key: extra.garment + '~' + counts[extra.garment],
+        garment: extra.garment,
+        x: extra.x,
+        h: extra.h
+      });
+    });
+  })();
 
   /* Précharger les cinq tenues du mannequin (changement instantané au survol). */
   GARMENTS.forEach(function (g) {
@@ -950,14 +1006,17 @@
   });
 
   /* ---------- construire les pièces sur le portant ---------- */
-  GARMENTS.forEach(function (g) {
+  RACK_SLOTS.forEach(function (slot) {
+    var g = byId(slot.garment);
+    if (!g) return;
     var art = document.createElement('article');
     art.className = 'garment';
     art.dataset.id = g.id;
+    art.dataset.slot = slot.key;
     art.tabIndex = 0;
     art.setAttribute('role', 'button');
     art.setAttribute('aria-label', g.name + ', ' + g.price + '. Tirer vers soi ou appuyer pour ouvrir la pièce.');
-    art.style.zIndex = String(Math.round(g.h * 100));
+    art.style.zIndex = String(Math.round(slot.h * 100));
 
     var cue = document.createElement('span');
     cue.className = 'cue';
@@ -1004,7 +1063,7 @@
     art.appendChild(fabricShot);
     art.appendChild(cue);
     itemsEl.appendChild(art);
-    items[g.id] = { el: art, img: img, imgBack: imgBack, g: g };
+    items[slot.key] = { el: art, img: img, imgBack: imgBack, g: g, x: slot.x, h: slot.h };
   });
 
   /* ---------- construire la vue liste ---------- */
@@ -1072,9 +1131,9 @@
     if (!view.vw) return;
     for (var id in items) {
       var it = items[id], g = it.g, el = it.el;
-      var cx = view.ox + g.x * view.dw;
-      var top = view.oy + railY(g.x) * view.dh;
-      var height = g.h * view.dh;
+      var cx = view.ox + it.x * view.dw;
+      var top = view.oy + railY(it.x) * view.dh;
+      var height = it.h * view.dh;
       el.style.left = cx.toFixed(1) + 'px';
       el.style.top = top.toFixed(1) + 'px';
       el.style.height = height.toFixed(1) + 'px';
@@ -1105,6 +1164,16 @@
     }
     if (pulledId) placePieceTools();
     placeMannequin();
+    placeWallLogo();
+  }
+
+  function placeWallLogo() {
+    if (!view.vw) return;
+    var lh = WALL_LOGO.h * view.dh;
+    wallLogo.style.left = (view.ox + WALL_LOGO.x * view.dw).toFixed(1) + 'px';
+    wallLogo.style.top = (view.oy + WALL_LOGO.y * view.dh).toFixed(1) + 'px';
+    wallLogo.style.width = lh.toFixed(1) + 'px';
+    wallLogo.style.height = lh.toFixed(1) + 'px';
   }
 
   function placeMannequin() {
@@ -1247,8 +1316,9 @@
 
   function swapGarment(dir) {
     if (!pulledId) return;
+    var current = items[pulledId] ? items[pulledId].g.id : null;
     var idx = 0;
-    for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === pulledId) { idx = i; break; }
+    for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === current) { idx = i; break; }
     var next = GARMENTS[(idx + dir + GARMENTS.length) % GARMENTS.length];
     openGarment(next.id);
   }
@@ -1319,7 +1389,7 @@
       ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) +
       ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1));
     var ang = Math.atan2(ty - c2y, tx - c2x);
-    var len = 11, spread = 0.48;
+    var len = 13, spread = 0.5;
     var a1 = ang + Math.PI - spread, a2 = ang + Math.PI + spread;
     var h1x = tx + len * Math.cos(a1), h1y = ty + len * Math.sin(a1);
     var h2x = tx + len * Math.cos(a2), h2y = ty + len * Math.sin(a2);
@@ -1328,28 +1398,52 @@
       ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1) +
       ' L' + h2x.toFixed(1) + ' ' + h2y.toFixed(1));
     var length = zoomArrowLine.getTotalLength();
-    zoomArrowLine.style.transition = 'none';
     zoomArrowLine.style.strokeDasharray = length.toFixed(1) + ' ' + length.toFixed(1);
     zoomArrowLine.style.strokeDashoffset = length.toFixed(1);
-    zoomArrowHead.style.transition = 'none';
     zoomArrowHead.style.opacity = '0';
-    void zoomArrowLine.getBoundingClientRect();
+    zoomArrowTip.style.opacity = '1';
+    zoomArrowTip.setAttribute('cx', sx.toFixed(1));
+    zoomArrowTip.setAttribute('cy', sy.toFixed(1));
     zoomArrow.classList.add('is-shown');
-    zoomArrowLine.style.transition = 'stroke-dashoffset .8s cubic-bezier(.25,.7,.2,1) .05s';
-    zoomArrowLine.style.strokeDashoffset = '0';
-    zoomArrowHead.style.transition = 'opacity .25s ease .68s';
-    zoomArrowHead.style.opacity = '1';
+    if (zoomArrowRaf) { cancelAnimationFrame(zoomArrowRaf); zoomArrowRaf = null; }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      zoomArrowLine.style.strokeDashoffset = '0';
+      zoomArrowTip.style.opacity = '0';
+      zoomArrowHead.style.opacity = '1';
+      return;
+    }
+    var dur = 950, start = performance.now();
+    function step(now) {
+      var tt = Math.min(1, (now - start) / dur);
+      var e = tt < 0.5 ? 4 * tt * tt * tt : 1 - Math.pow(-2 * tt + 2, 3) / 2;
+      zoomArrowLine.style.strokeDashoffset = (length * (1 - e)).toFixed(1);
+      var pt = zoomArrowLine.getPointAtLength(length * e);
+      zoomArrowTip.setAttribute('cx', pt.x.toFixed(1));
+      zoomArrowTip.setAttribute('cy', pt.y.toFixed(1));
+      if (tt < 1) {
+        zoomArrowRaf = requestAnimationFrame(step);
+      } else {
+        zoomArrowRaf = null;
+        zoomArrowLine.style.strokeDashoffset = '0';
+        zoomArrowTip.style.opacity = '0';
+        zoomArrowHead.style.opacity = '1';
+      }
+    }
+    zoomArrowRaf = requestAnimationFrame(step);
   }
 
   function showZoomNote(mode, delay) {
     clearTimeout(zoomNoteTimer);
+    if (zoomArrowRaf) { cancelAnimationFrame(zoomArrowRaf); zoomArrowRaf = null; }
     zoomNote.classList.remove('is-shown');
     zoomNote.setAttribute('aria-hidden', 'true');
     zoomArrow.classList.remove('is-shown');
     zoomArrowLine.style.transition = 'none';
     zoomArrowLine.style.strokeDashoffset = '0';
-    zoomArrowHead.style.transition = 'none';
+    zoomArrowHead.style.transition = '';
     zoomArrowHead.style.opacity = '0';
+    zoomArrowTip.style.opacity = '0';
     setZoomNoteContent(mode);
     zoomNoteTimer = setTimeout(function () {
       if (!zoom.open) return;
@@ -1362,13 +1456,15 @@
   function hideZoomNote() {
     clearTimeout(zoomNoteTimer);
     zoomNoteTimer = null;
+    if (zoomArrowRaf) { cancelAnimationFrame(zoomArrowRaf); zoomArrowRaf = null; }
     zoomNote.classList.remove('is-shown');
     zoomNote.setAttribute('aria-hidden', 'true');
     zoomArrow.classList.remove('is-shown');
     zoomArrowLine.style.transition = 'none';
     zoomArrowLine.style.strokeDashoffset = '0';
-    zoomArrowHead.style.transition = 'none';
+    zoomArrowHead.style.transition = '';
     zoomArrowHead.style.opacity = '0';
+    zoomArrowTip.style.opacity = '0';
   }
 
   function openZoom(mode) {
@@ -1446,6 +1542,13 @@
 
   function openGarment(id) {
     var it = items[id];
+    if (!it) {
+      /* identifiant de produit (fiche, vue liste, mannequin) : prendre la
+         première occurrence de cette pièce sur le portant. */
+      for (var k in items) {
+        if (items[k].g.id === id) { id = k; it = items[k]; break; }
+      }
+    }
     if (!it) return;
     if (zoom.open) closeZoom();
     closeSheet();
@@ -1462,7 +1565,7 @@
     pulledId = id;
     resetParallax();
     fillSheet(it.g);
-    setMannequinOutfit(id);
+    setMannequinOutfit(it.g.id);
     updateZoomUi();
     placeItems();
     if (!hintShown) {
@@ -1495,7 +1598,7 @@
     if (!art) return;
     var wasOut = art.classList.contains('is-out');
     drag = {
-      pid: e.pointerId, el: art, id: art.dataset.id,
+      pid: e.pointerId, el: art, slot: art.dataset.slot,
       x0: e.clientX, y0: e.clientY, type: e.pointerType,
       moved: false, wasOut: wasOut, dx: 0
     };
@@ -1525,7 +1628,7 @@
 
   function endDrag(e) {
     if (!drag || (e && e.pointerId !== drag.pid)) return;
-    var art = drag.el, id = drag.id, moved = drag.moved, wasOut = drag.wasOut, dx = drag.dx;
+    var art = drag.el, slot = drag.slot, moved = drag.moved, wasOut = drag.wasOut, dx = drag.dx;
     var cancelled = e && e.type === 'pointercancel';
     var p = parseFloat(art.style.getPropertyValue('--p')) || 0;
     art.classList.remove('dragging');
@@ -1545,7 +1648,7 @@
     }
     if (!moved || p > 0.32) {
       art.style.removeProperty('--p');
-      openGarment(id);
+      openGarment(slot);
     } else {
       art.style.removeProperty('--p');
     }
@@ -1559,13 +1662,13 @@
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (art.classList.contains('is-out')) toggleFlip();
-      else openGarment(art.dataset.id);
+      else openGarment(art.dataset.slot);
     }
   });
 
   itemsEl.addEventListener('dblclick', function (e) {
     var art = e.target.closest ? e.target.closest('.garment') : null;
-    if (!art || !art.classList.contains('is-out') || pulledId !== art.dataset.id) return;
+    if (!art || !art.classList.contains('is-out') || pulledId !== art.dataset.slot) return;
     openZoom();
   });
 
