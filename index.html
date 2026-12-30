@@ -314,7 +314,17 @@
     transition:opacity .25s ease, transform .25s ease;
     white-space:nowrap;z-index:2;
   }
-  .garment.is-hover .cue{opacity:1;transform:translate(-50%,0)}
+  .garment.is-hover .cue{opacity:0}
+  .rail-cue{
+    position:absolute;left:0;top:0;z-index:60;
+    transform:translate(-50%,-50%);
+    padding:3px 0;border-bottom:1px solid rgba(242,232,214,.55);
+    color:var(--cream);font-size:9.5px;font-weight:500;
+    letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
+    text-shadow:0 0 2px rgba(0,0,0,.95),0 1px 4px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6);
+    pointer-events:none;opacity:0;transition:opacity .18s ease;
+  }
+  .rail-cue.is-on{opacity:1}
 
   /* ---------- mannequin près du miroir ---------- */
   .mannequin{
@@ -1912,6 +1922,7 @@
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
           <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
         </button>
+        <div class="rail-cue" id="railCue" aria-hidden="true"></div>
       </div>
     </div>
     <nav class="shop-nav" id="shopNav" aria-label="Circuler dans les zones du magasin">
@@ -2375,6 +2386,7 @@
   var coverHots = cover ? Array.prototype.slice.call(cover.querySelectorAll('.cover-hot')) : [];
   var markHome = document.querySelector('.mark');
   var itemsEl = document.getElementById('items');
+  var railCue = document.getElementById('railCue');
   var mannequinEl = document.getElementById('mannequin');
   var mannequinImg = document.getElementById('mannequinImg');
   var sheet = document.getElementById('sheet');
@@ -2591,6 +2603,17 @@
     };
   });
 
+  /* les pièces d'une même tringle, dans l'ordre de la barre */
+  var railLists = {};
+  for (var rlKey in items) {
+    var rlIt = items[rlKey];
+    var rlK = rlIt.room + '|' + rlIt.rail;
+    (railLists[rlK] = railLists[rlK] || []).push(rlIt);
+  }
+  for (var rlK2 in railLists) {
+    railLists[rlK2].sort(function (a, b) { return a.x - b.x; });
+  }
+
   /* ---------- construire la vue liste ---------- */
   GARMENTS.forEach(function (g) {
     var card = document.createElement('article');
@@ -2804,6 +2827,8 @@
     if (pulledId) placePieceTools();
     if (pulledId) placeHud();
     placeMannequin();
+    var hvEl = itemsEl.querySelector('.garment.is-hover');
+    if (hvEl && items[hvEl.dataset.slot]) setRailCue(items[hvEl.dataset.slot]);
   }
 
   function placeMannequin() {
@@ -3231,6 +3256,7 @@
       el.style.removeProperty('--zx');
       el.style.removeProperty('--zy');
     }
+    setRailCue(null);
   }
 
   function updateZoomUi() {
@@ -3653,10 +3679,55 @@
       }
     }
   }
+  /* sur une tringle, la pièce désignée est celle dont l'emplacement est le plus
+     proche de la souris : en balayant la barre on passe toujours à la suivante
+     ou à la précédente, même si elle est cachée derrière une voisine. */
+  function railNearestAtX(list, clientX) {
+    var xi = (clientX - view.ox) / view.dw;
+    var best = list[0], bd = 1e9;
+    for (var i = 0; i < list.length; i++) {
+      var d = Math.abs(list[i].x - xi);
+      if (d < bd) { bd = d; best = list[i]; }
+    }
+    return best;
+  }
+  function hoverTargetAt(x, y) {
+    var xi = (x - view.ox) / view.dw;
+    var best = null, bestScore = 1e9, bestBar = 1e9;
+    for (var rk in railLists) {
+      var list = railLists[rk];
+      if (!list.length) continue;
+      var first = list[0], last = list[list.length - 1];
+      var gap = list.length > 1 ? (last.x - first.x) / (list.length - 1) : 0.02;
+      if (xi < first.x - gap * 0.6 || xi > last.x + gap * 0.6) continue;
+      var near = railNearestAtX(list, x);
+      var bar = view.oy + railY(near.room, near.rail, near.x) * view.dh;
+      var bottom = bar + railDepthH(near) * view.dh;
+      if (y < bar - 0.03 * view.dh || y > bottom + 0.04 * view.dh) continue;
+      var score = Math.abs(near.x - xi);
+      if (score < bestScore - 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && bar < bestBar)) {
+        bestScore = score; bestBar = bar; best = near;
+      }
+    }
+    return best ? best.el : null;
+  }
+  function setRailCue(it) {
+    if (!railCue) return;
+    if (!it || !it.el) { railCue.classList.remove('is-on'); return; }
+    var el = it.el;
+    var left = parseFloat(el.style.left) || 0;
+    var top = parseFloat(el.style.top) || 0;
+    var h = parseFloat(el.style.height) || 0;
+    railCue.textContent = it.g.name + ' · ' + it.g.price;
+    railCue.style.left = left.toFixed(1) + 'px';
+    railCue.style.top = (top + h * 0.34).toFixed(1) + 'px';
+    railCue.classList.add('is-on');
+  }
   function clearHover() {
     var hs = itemsEl.querySelectorAll('.garment.is-hover');
     for (var i = 0; i < hs.length; i++) hs[i].classList.remove('is-hover');
     setRailView(null);
+    setRailCue(null);
   }
   function setHover(el) {
     var current = itemsEl.querySelector('.garment.is-hover');
@@ -3674,15 +3745,17 @@
         setRailView(it);
       }
       el.classList.add('is-hover');
+      setRailCue(it);
     } else {
       setRailView(null);
+      setRailCue(null);
     }
   }
   itemsEl.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse') return;
     if (e.target && e.target.closest && e.target.closest('.mannequin')) { clearHover(); return; }
     if (drag || zoom.open || itemsEl.classList.contains('has-active')) { clearHover(); return; }
-    setHover(garmentAtPoint(e.clientX, e.clientY));
+    setHover(hoverTargetAt(e.clientX, e.clientY));
   }, { passive: true });
   itemsEl.addEventListener('pointerleave', function () { clearHover(); });
 
