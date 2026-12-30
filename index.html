@@ -61,8 +61,21 @@
   }
   .mark,.brand-home{display:inline-flex;align-items:center;text-decoration:none}
   .mark{white-space:nowrap;flex:0 0 auto}
-  .mark img{height:44px;width:auto;display:block}
+  .mark img{height:52px;width:auto;display:block}
   .brand-home img{display:block}
+  .brand-corner{
+    position:fixed;left:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vh,26px);
+    z-index:64;width:clamp(46px,4.4vw,58px);display:block;line-height:0;
+    pointer-events:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.38));
+    transition:transform .25s ease,opacity .25s ease,visibility .25s ease;
+  }
+  .brand-corner img{width:100%;height:auto;display:block}
+  .brand-corner:hover{transform:translateY(-2px) scale(1.03)}
+  .brand-corner:focus-visible img{outline:2px solid var(--cream);outline-offset:4px;border-radius:50%}
+  body.locked .brand-corner,
+  body.sheet-open .brand-corner,
+  body.cart-open .brand-corner,
+  body.menu-open .brand-corner{opacity:0;visibility:hidden;pointer-events:none}
   .main-nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);margin-left:auto}
   .nav-link{
     position:relative;border:0;background:none;cursor:pointer;
@@ -876,9 +889,9 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v18.webp?v=18);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v19.webp?v=19);background-color:#b89a78}
   .cover-door-leaf{
-    background-image:url(assets/porte-vitrine-v18.webp?v=18);
+    background-image:url(assets/porte-vitrine-v19.webp?v=19);
     transform-origin:100% 50%;
     transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
     backface-visibility:hidden;
@@ -1149,7 +1162,7 @@
     border-bottom:0;
     backdrop-filter:none;
   }
-  .mark img{height:clamp(38px,3.2vw,44px)}
+  .mark img{height:clamp(48px,4.2vw,60px);width:auto}
   .main-nav{gap:clamp(18px,2.6vw,36px)}
   .nav-link{
     padding:6px 0;
@@ -1193,7 +1206,7 @@
   }
   .mobile-menu.open{opacity:1;visibility:visible;transform:none}
   .mobile-menu-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .mobile-menu-head img{height:44px;width:auto}
+  .mobile-menu-head img{height:54px;width:auto}
   .mobile-menu-head .brand-home{flex:0 0 auto}
   .menu-close{
     border:0;background:none;color:var(--cream);cursor:pointer;padding:8px 0;
@@ -1342,6 +1355,7 @@
   .scene-caption{
     left:0;right:0;bottom:0;width:auto;max-width:none;z-index:45;
     padding:92px clamp(22px,4vw,52px) clamp(20px,3.6vh,40px);
+    padding-left:calc(clamp(22px,4vw,52px) + 76px);
     border:0;border-radius:0;background:linear-gradient(to top, rgba(9,7,5,.88) 0%, rgba(9,7,5,.62) 34%, rgba(9,7,5,.25) 66%, rgba(9,7,5,0) 100%);
     backdrop-filter:none;box-shadow:none;color:var(--cream);
     align-items:flex-end;gap:26px;pointer-events:none;
@@ -1473,7 +1487,7 @@
   .cart-head{padding:0 0 22px;border-bottom:1px solid var(--cream-line)}
   .cart-head .eyebrow{color:var(--copper)}
   .cart-logo{display:inline-flex;margin:0 0 14px}
-  .cart-logo img{width:44px;height:auto;display:block}
+  .cart-logo img{width:54px;height:auto;display:block}
   .cart-head h2{
     margin:6px 0 0;color:var(--cream);font-family:var(--serif);font-weight:400;
     font-size:clamp(44px,6.4vw,86px);line-height:.9;letter-spacing:-.025em;
@@ -1538,7 +1552,7 @@
   .modal-copy{
     padding:18px 0 18px clamp(22px,4vw,48px);gap:18px;color:var(--cream);
   }
-  .modal-logo{width:58px}
+  .modal-logo{width:68px}
   .modal-copy .eyebrow{color:var(--copper)}
   .modal-copy h2{color:var(--cream);font-weight:400}
   .modal-copy p{color:var(--cream-soft)}
@@ -1561,7 +1575,7 @@
   }
   .checkout-copy{padding:6px 0 14px;gap:18px}
   .checkout-copy .brand-home{align-self:flex-start}
-  .checkout-copy .modal-logo{width:46px;height:auto;margin:0}
+  .checkout-copy .modal-logo{width:56px;height:56px;object-fit:contain;margin:0}
   .checkout-copy h2{color:var(--cream);font-weight:400;font-size:clamp(32px,4vw,48px)}
   .checkout-copy > p,.checkout-copy p{color:var(--cream-soft)}
   .checkout-summary{
@@ -1653,7 +1667,7 @@
     .room-tab{font-size:8.8px;letter-spacing:.14em;padding:4px 0}
     .scene-caption{
       left:0;right:0;bottom:0;display:block;width:auto;max-width:none;
-      padding:76px 20px 20px;border-radius:0;
+      padding:76px 20px 20px 82px;border-radius:0;
     }
     .scene-caption h1{font-size:clamp(27px,8vw,36px);font-weight:400}
     .scene-caption .lede{font-size:12px;margin-top:8px}
@@ -1780,7 +1794,7 @@
   .hud-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
   .hud-logo{
     position:absolute;top:18px;left:var(--pad);z-index:4;
-    width:40px;pointer-events:auto;
+    width:50px;pointer-events:auto;
   }
   .hud-logo img{width:100%;height:auto;display:block}
   .hud-views{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
@@ -1847,7 +1861,7 @@
     .hud-add svg{width:15px;height:15px}
     .hud-links{flex-direction:row;gap:14px;align-items:center}
     .hud-links .link-btn{font-size:10px}
-    .hud-logo{top:16px;left:18px;width:34px}
+    .hud-logo{top:16px;left:18px;width:42px}
     .hud-views{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:0;align-items:center}
     .hud-views .chip-btn{
       min-width:0;min-height:36px;padding:8px 11px;gap:6px;
@@ -1862,6 +1876,14 @@
   .piece-hud.hud-tight .hud-add{width:96px;height:96px;padding:10px;font-size:8px}
   .piece-hud.hud-tight .hud-add svg{width:14px;height:14px}
 
+  /* le badge de coin bas-gauche garde sa colonne sur la page « Nos pièces » */
+  body.simple .grid-view{padding-left:calc(clamp(20px,5vw,64px) + 40px)}
+  @media (max-width:760px){
+    body.simple .grid-view{padding-left:78px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:360px){
+    body.simple .grid-view{grid-template-columns:1fr}
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-delay:0s !important;scroll-behavior:auto !important}
   }
@@ -1896,6 +1918,10 @@
   </div>
 </header>
 
+<a class="brand-corner brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine" title="Retour à la vitrine">
+  <img src="assets/logo-badge-blanc.svg" alt="Clothes by Ana">
+</a>
+
 <nav class="mobile-menu" id="mobileMenu" aria-label="Menu" aria-hidden="true">
   <div class="mobile-menu-head">
     <a class="brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine">
@@ -1915,7 +1941,7 @@
 <section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
   <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
   <div class="cover-world" id="coverWorld">
-    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v18.webp?v=18" alt="Façade contemporaine de la boutique Clothes by Ana : maison belge en crème et toit de tuiles, devanture en acier noir à grandes vitres, porte vitrée centrale et deux vitrines. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel. À travers les vitres et la porte vitrée, on voit le même magasin que l'intérieur : mur d'exposition en chêne avec accessoires à gauche, mur de pierre et étagères, table en chêne, portants noirs remplis, suspensions en rotin et salon crème ; aucune fenêtre à l'intérieur." draggable="false">
+    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v19.webp?v=19" alt="Façade contemporaine de la boutique Clothes by Ana : maison belge en crème et toit de tuiles, devanture en acier noir à grandes vitres, porte vitrée centrale et deux vitrines. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel. À travers les vitres et la porte vitrée, on voit le même magasin que l'intérieur : mur d'exposition en chêne avec accessoires à gauche, mur de pierre et étagères, table en chêne, portants noirs remplis, suspensions en rotin et salon crème ; aucune fenêtre à l'intérieur." draggable="false">
     <button class="cover-hot" type="button" data-cx="0.305" data-cy="0.700" style="left:26.7%;top:58.5%;width:7.6%;height:22%" aria-label="Voir la robe fleurie dans la vitrine de gauche">
       <span class="cover-hot-label">Robe fleurie</span>
     </button>
@@ -1958,7 +1984,7 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v18.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — robe fleurie, cardigan en maille avec pantalon beige, blouse blanche avec jupe plissée caramel — et salon bohème à droite ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v19.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — robe fleurie, cardigan en maille avec pantalon beige, blouse blanche avec jupe plissée caramel — et salon bohème à droite ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin mannequin-hot" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
@@ -1966,34 +1992,15 @@
         <div class="rail-cue" id="railCue" aria-hidden="true"></div>
       </div>
     </div>
-    <nav class="shop-nav" id="shopNav" aria-label="Circuler dans les zones du magasin">
-      <div class="room-tabs" id="roomTabs" role="group" aria-label="Les zones du magasin">
-        <button class="room-tab is-current" id="roomTabSalle1" type="button" data-room="salle1" aria-pressed="true">Le magasin</button>
-        <button class="room-tab" id="roomTabSalle2" type="button" data-room="salle2" aria-pressed="false">Les portants</button>
-        <button class="room-tab" id="roomTabSalle3" type="button" data-room="salle3" aria-pressed="false">Le cœur</button>
-        <button class="room-tab" id="roomTabSalle4" type="button" data-room="salle4" aria-pressed="false">Le salon</button>
-      </div>
-    </nav>
-    <div class="zone-nav" id="zoneNav" aria-label="Passer d'une zone à l'autre">
-      <button class="zone-arrow zone-prev" id="zonePrev" type="button" aria-label="Zone précédente">
-        <span class="zone-arrow-ico" aria-hidden="true">←</span>
-        <span class="zone-arrow-label" id="zonePrevLabel"></span>
-      </button>
-      <button class="zone-arrow zone-next" id="zoneNext" type="button" aria-label="Zone suivante">
-        <span class="zone-arrow-label" id="zoneNextLabel"></span>
-        <span class="zone-arrow-ico" aria-hidden="true">→</span>
-      </button>
-    </div>
     <div class="scene-caption" id="caption">
       <div class="cap-left">
         <p class="eyebrow" id="sceneEyebrow">Le magasin</p>
-        <h1 id="sceneTitle">Choisissez une zone.</h1>
+        <h1 id="sceneTitle">Touchez une pièce ou le mannequin.</h1>
       </div>
       <div class="cap-right">
-        <p class="lede">Un seul grand magasin : les portants, le cœur, le salon. Choisissez une zone ou faites glisser la scène ; touchez une pièce pour la sortir de sa tringle.</p>
+        <p class="lede">Un seul grand magasin : touchez une pièce pour la sortir de sa tringle ou le mannequin pour découvrir sa tenue.</p>
         <ul class="hints">
           <li><span aria-hidden="true">✋</span> Touchez une pièce</li>
-          <li><span aria-hidden="true">↔</span> Glissez pour changer de zone</li>
           <li><span aria-hidden="true">↗</span> Tirez-la vers vous</li>
           <li class="hover-hint">Cintres : passez d'une pièce à l'autre</li>
         </ul>
@@ -2144,7 +2151,7 @@
 <div class="modal" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about-card" role="document">
     <button class="modal-close" id="aboutClose" type="button" aria-label="Fermer">×</button>
-    <img src="assets/boutique-panorama-v18.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
+    <img src="assets/boutique-panorama-v19.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
     <div class="modal-copy">
       <a class="brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine">
         <img class="modal-logo" src="assets/logo-badge-blanc.svg" alt="Logo Clothes by Ana">
@@ -2316,7 +2323,7 @@
       key: 'salle1',
       label: 'Le magasin',
       eyebrow: 'Le magasin',
-      title: 'Choisissez une zone.',
+      title: 'Touchez une pièce ou le mannequin.',
       zoom: 1,
       zoomMobile: 1,
       startX: 0.50,
@@ -2418,12 +2425,6 @@
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
-  var shopNav = document.getElementById('shopNav');
-  var roomTabs = document.getElementById('roomTabs');
-  var zonePrev = document.getElementById('zonePrev');
-  var zoneNext = document.getElementById('zoneNext');
-  var zonePrevLabel = document.getElementById('zonePrevLabel');
-  var zoneNextLabel = document.getElementById('zoneNextLabel');
   var sceneEyebrow = document.getElementById('sceneEyebrow');
   var sceneTitle = document.getElementById('sceneTitle');
   var cover = document.getElementById('cover');
@@ -2899,64 +2900,6 @@
     if (panAnim) { cancelAnimationFrame(panAnim.raf); panAnim = null; }
   }
 
-  function updateRoomNav() {
-    var tabs = roomTabs.querySelectorAll('.room-tab');
-    for (var i = 0; i < tabs.length; i++) {
-      var on = tabs[i].dataset.room === activeRoom;
-      tabs[i].classList.toggle('is-current', on);
-      tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    /* les grandes flèches latérales : précédent / suivant */
-    var navMap = {
-      salle1: ['salle2', 'salle4'],
-      salle2: ['salle1', 'salle3'],
-      salle3: ['salle2', 'salle4'],
-      salle4: ['salle3', 'salle1']
-    };
-    var pair = navMap[activeRoom] || navMap.salle1;
-    if (zonePrev && zoneNext) {
-      zonePrev.dataset.room = pair[0];
-      zoneNext.dataset.room = pair[1];
-      if (zonePrevLabel) zonePrevLabel.textContent = ROOMS[pair[0]].label;
-      if (zoneNextLabel) zoneNextLabel.textContent = ROOMS[pair[1]].label;
-      zonePrev.setAttribute('aria-label', 'Aller vers ' + ROOMS[pair[0]].label);
-      zoneNext.setAttribute('aria-label', 'Aller vers ' + ROOMS[pair[1]].label);
-    }
-  }
-
-  function switchRoom(key, instant) {
-    if (!ROOMS[key] || key === activeRoom) return;
-    if (zoom.open) closeZoom();
-    closeSheet();
-    if (pulledId) closeGarment();
-    clearHover();
-    stopPanAnim();
-    activeRoom = key;
-    var room = ROOMS[activeRoom];
-    if (sceneEyebrow) sceneEyebrow.textContent = room.eyebrow;
-    if (sceneTitle) sceneTitle.textContent = room.title || '';
-    shop.setAttribute('aria-label', room.eyebrow + ' — Clothes by Ana, vue en perspective');
-    updateRoomNav();
-    if (instant) {
-      view = zoneView(key) || view;
-      applyView();
-    } else {
-      glideToRoom(key);
-    }
-  }
-
-  (function wireRooms() {
-    var tabs = roomTabs.querySelectorAll('.room-tab');
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].addEventListener('click', function () {
-        switchRoom(this.dataset.room);
-      });
-    }
-  })();
-
-  if (zonePrev) zonePrev.addEventListener('click', function () { if (this.dataset.room) switchRoom(this.dataset.room); });
-  if (zoneNext) zoneNext.addEventListener('click', function () { if (this.dataset.room) switchRoom(this.dataset.room); });
-
   /* ---------- la vitrine d'accueil : porte, zooms et entrée ---------- */
   function setShopInert(on) {
     if (!shop) return;
@@ -3051,10 +2994,6 @@
       setShopInert(false);
       updateHeaderNav();
       if (coverDoor) coverDoor.classList.remove('is-open');
-      setTimeout(function () {
-        var currentTab = roomTabs.querySelector('.room-tab.is-current');
-        if (currentTab) currentTab.focus({ preventScroll: true });
-      }, 80);
       coverTimer = null;
     }, motionReduced() ? 80 : 1200);
   }
@@ -3932,11 +3871,6 @@
     pan = null;
     shop.classList.remove('panning');
     if (wasClick && pulledId) closeGarment();
-    else if (!pulledId && !zoom.open && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      /* glisser la scène vers la gauche fait défiler vers la zone suivante */
-      var btn = dx < 0 ? zoneNext : zonePrev;
-      if (btn && btn.dataset.room && btn.dataset.room !== activeRoom) switchRoom(btn.dataset.room);
-    }
   }
   shop.addEventListener('pointerup', endPan);
   shop.addEventListener('pointercancel', endPan);
@@ -4406,7 +4340,6 @@
     layoutCover();
   });
   if (document.body.classList.contains('is-cover')) setShopInert(true);
-  updateRoomNav();
   updateHeaderNav();
   renderCart();
   measureHeader();
