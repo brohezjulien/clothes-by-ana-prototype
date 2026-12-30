@@ -882,16 +882,22 @@
   .cover-hot:hover .cover-hot-label,.cover-hot:focus-visible .cover-hot-label{opacity:1;transform:translate(-50%,0)}
   .cover-door{
     position:absolute;z-index:3;margin:0;padding:0;border:0;background:none;
-    cursor:pointer;perspective:1400px;transform-style:preserve-3d;
+    cursor:pointer;perspective:1400px;
   }
   .cover-door:focus-visible{outline:3px solid #fff;outline-offset:4px}
   .cover-door-inside,.cover-door-leaf{
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v19.webp?v=19);background-color:#b89a78}
+  /* l'intérieur n'apparaît que dans la baie du vantail ouvrant (droite) : le cadre,
+     le meneau et le panneau vitré gauche restent ceux de la façade */
+  .cover-door-inside{
+    background-image:url(assets/porte-interieur-v19.webp?v=19);background-color:#b89a78;
+    clip-path:inset(4.49% 6.68% 0.96% 38.94%);
+  }
   .cover-door-leaf{
-    background-image:url(assets/porte-vitrine-v19.webp?v=19);
+    inset:4.49% 6.68% 0.96% 38.94%;
+    background-image:url(assets/porte-vantail-v20.webp?v=20);
     transform-origin:100% 50%;
     transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
     backface-visibility:hidden;
@@ -899,7 +905,7 @@
   }
   .cover-door:hover .cover-door-leaf,
   .cover-door:focus-visible .cover-door-leaf,
-  .cover-door.is-open .cover-door-leaf{transform:rotateY(-62deg)}
+  .cover-door.is-open .cover-door-leaf{transform:rotateY(-58deg)}
   .cover-door:hover .cover-door-leaf,
   .cover-door:focus-visible .cover-door-leaf{box-shadow:0 26px 44px rgba(20,12,5,.35)}
   .cover-scrim{
