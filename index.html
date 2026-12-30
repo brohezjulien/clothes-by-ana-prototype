@@ -894,7 +894,11 @@
   .cover-door-inside{
     background-image:url(assets/porte-interieur-v19.webp?v=19);background-color:#b89a78;
     clip-path:inset(4.49% 6.68% 0.96% 38.94%);
+    transition:filter .6s ease;
   }
+  .cover-door:hover .cover-door-inside,
+  .cover-door:focus-visible .cover-door-inside,
+  .cover-door.is-open .cover-door-inside{filter:brightness(.86) saturate(.96)}
   .cover-door-leaf{
     inset:4.49% 6.68% 0.96% 38.94%;
     background-image:url(assets/porte-vantail-v20.webp?v=20);
