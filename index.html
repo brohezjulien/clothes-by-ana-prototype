@@ -828,7 +828,7 @@
   .cover.is-leaving{pointer-events:none}
   .cover-world{
     position:absolute;z-index:1;left:0;top:0;
-    transform-origin:var(--cover-origin,42.5% 66.5%);
+    transform-origin:var(--cover-origin,52% 68.6%);
     transition:transform 1.15s cubic-bezier(.25,.65,.25,1);
     will-change:transform;
   }
@@ -876,9 +876,9 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v17.webp?v=17);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v18.webp?v=18);background-color:#b89a78}
   .cover-door-leaf{
-    background-image:url(assets/porte-vitrine-v17.webp?v=17);
+    background-image:url(assets/porte-vitrine-v18.webp?v=18);
     transform-origin:100% 50%;
     transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
     backface-visibility:hidden;
@@ -1009,7 +1009,6 @@
     .cover-pin svg{width:14px;height:14px}
     .cover-hot-label{top:-27px;padding:6px 10px;font-size:11px}
     .cover-hot:hover,.cover-hot:focus-visible{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
-    .cover-door{display:none}
     .cover-zoom-card{padding:12px 12px 18px}
     .cover-zoom-title{font-size:22px}
   }
@@ -1916,17 +1915,17 @@
 <section class="cover is-shown" id="cover" aria-label="La vitrine de la boutique Clothes by Ana">
   <h1 class="sr-only">Clothes by Ana — la vitrine de la boutique</h1>
   <div class="cover-world" id="coverWorld">
-    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v17.webp?v=17" alt="Façade de la boutique Clothes by Ana : maison belge en crème, volets sauge, enseigne « Clothes by Ana » et son badge, grande vitrine et entrée vitrée avec sa porte. La vitrine, la verrière de l'entrée et la porte montrent le même magasin bohème que l'intérieur : plafond anthracite, mur de pierre avec étagères de sacs et d'écharpes, portants noirs de vêtements clairs, suspensions en rotin, table en chêne et sol en béton ciré. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel." draggable="false">
-    <button class="cover-hot" type="button" data-cx="0.296" data-cy="0.690" style="left:25.7%;top:59%;width:7.8%;height:20.5%" aria-label="Voir la robe fleurie dans la vitrine">
+    <img class="cover-bg" id="coverBg" src="assets/vitrine-boutique-v18.webp?v=18" alt="Façade contemporaine de la boutique Clothes by Ana : maison belge en crème et toit de tuiles, devanture en acier noir à grandes vitres, porte vitrée centrale et deux vitrines. Trois mannequins portent une robe fleurie, un cardigan en maille avec un pantalon beige et une blouse blanche avec une jupe plissée caramel. À travers les vitres et la porte vitrée, on voit le même magasin que l'intérieur : mur d'exposition en chêne avec accessoires à gauche, mur de pierre et étagères, table en chêne, portants noirs remplis, suspensions en rotin et salon crème ; aucune fenêtre à l'intérieur." draggable="false">
+    <button class="cover-hot" type="button" data-cx="0.305" data-cy="0.700" style="left:26.7%;top:58.5%;width:7.6%;height:22%" aria-label="Voir la robe fleurie dans la vitrine de gauche">
       <span class="cover-hot-label">Robe fleurie</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.368" data-cy="0.690" style="left:33.05%;top:58%;width:7.5%;height:21.5%" aria-label="Voir le cardigan et le pantalon dans la vitrine">
+    <button class="cover-hot" type="button" data-cx="0.376" data-cy="0.700" style="left:33.85%;top:58.5%;width:7.5%;height:22%" aria-label="Voir le cardigan et le pantalon dans la vitrine de gauche">
       <span class="cover-hot-label">Cardigan &amp; pantalon</span>
     </button>
-    <button class="cover-hot" type="button" data-cx="0.430" data-cy="0.690" style="left:40.4%;top:58%;width:5.2%;height:21.5%" aria-label="Voir la blouse et la jupe dans la vitrine">
+    <button class="cover-hot" type="button" data-cx="0.699" data-cy="0.700" style="left:66.8%;top:58.5%;width:6.2%;height:22%" aria-label="Voir la blouse et la jupe dans la vitrine de droite">
       <span class="cover-hot-label">Blouse &amp; jupe</span>
     </button>
-    <button class="cover-door" id="coverDoor" type="button" style="left:67%;top:58.2%;width:9.3%;height:27.7%" aria-label="Ouvrir la porte et entrer dans la boutique">
+    <button class="cover-door" id="coverDoor" type="button" style="left:43.3%;top:49.9%;width:17.4%;height:37.5%" aria-label="Ouvrir la porte vitrée centrale et entrer dans la boutique">
       <span class="cover-door-inside" aria-hidden="true"></span>
       <span class="cover-door-leaf" aria-hidden="true"></span>
     </button>
@@ -1959,7 +1958,7 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v17.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, lambris de chêne, sol en béton ciré, portants noirs à roulettes près des fenêtres à gauche et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — robe fleurie, cardigan en maille avec pantalon beige, blouse blanche avec jupe plissée caramel — et salon bohème à droite ; le centre du magasin est dégagé." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v18.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — robe fleurie, cardigan en maille avec pantalon beige, blouse blanche avec jupe plissée caramel — et salon bohème à droite ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin mannequin-hot" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
@@ -2145,7 +2144,7 @@
 <div class="modal" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about-card" role="document">
     <button class="modal-close" id="aboutClose" type="button" aria-label="Fermer">×</button>
-    <img src="assets/boutique-panorama-v17.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, lambris de chêne, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
+    <img src="assets/boutique-panorama-v18.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
     <div class="modal-copy">
       <a class="brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine">
         <img class="modal-logo" src="assets/logo-badge-blanc.svg" alt="Logo Clothes by Ana">
@@ -2981,14 +2980,14 @@
     var scale = Math.max(vw / IMG.w, vh / IMG.h);
     var dw = IMG.w * scale, dh = IMG.h * scale;
     var mobile = vw < 760;
-    var fx = mobile ? 0.40 : 0.50;
+    var fx = mobile ? 0.51 : 0.50;
     var ox = (vw - dw) * fx;
     var oy = (vh - dh) * 0.50;
     coverWorld.style.width = dw.toFixed(1) + 'px';
     coverWorld.style.height = dh.toFixed(1) + 'px';
     coverWorld.style.left = ox.toFixed(1) + 'px';
     coverWorld.style.top = oy.toFixed(1) + 'px';
-    coverWorld.style.setProperty('--cover-origin', mobile ? '42.5% 66.5%' : '71.6% 72.0%');
+    coverWorld.style.setProperty('--cover-origin', '52% 68.6%');
   }
 
   function positionCoverZoom(cx, cy) {
