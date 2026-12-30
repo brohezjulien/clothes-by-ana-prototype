@@ -1990,9 +1990,10 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v21.webp?v=21" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — cardigan en maille avec pantalon beige au premier plan, robe fleurie au centre, blouse blanche avec jupe plissée caramel à droite — et salon bohème à droite, logo « Clothes by Ana » sur le mur crème ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v22.webp?v=22" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, deux mannequins au fond — cardigan en maille avec pantalon beige à gauche près du mur de pierre, blouse blanche avec jupe plissée caramel à droite — et un mannequin au premier plan qui change de tenue au survol des pièces, salon bohème à droite, logo « Clothes by Ana » sur le mur crème ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
       <div class="garments" id="items">
-        <button class="mannequin mannequin-hot" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
+        <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
+          <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
           <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
         </button>
         <div class="rail-cue" id="railCue" aria-hidden="true"></div>
@@ -2157,7 +2158,7 @@
 <div class="modal" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about-card" role="document">
     <button class="modal-close" id="aboutClose" type="button" aria-label="Fermer">×</button>
-    <img src="assets/boutique-panorama-v21.webp?v=21" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
+    <img src="assets/boutique-panorama-v22.webp?v=22" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
     <div class="modal-copy">
       <a class="brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine">
         <img class="modal-logo" src="assets/logo-badge-blanc.svg" alt="Logo Clothes by Ana">
@@ -2427,7 +2428,7 @@
   };
   var ROOM_KEYS = ['salle1', 'salle2', 'salle3', 'salle4'];
   var activeRoom = 'salle1';
-  var MANNEQUIN = { x: 0.499, floor: 0.809, h: 0.363, aspect: 0.356 };
+  var MANNEQUIN = { x: 0.500, floor: 0.830, h: 0.385, aspect: 0.356 };
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
@@ -2446,6 +2447,8 @@
   var itemsEl = document.getElementById('items');
   var railCue = document.getElementById('railCue');
   var mannequinEl = document.getElementById('mannequin');
+  var mannequinImg = document.getElementById('mannequinImg');
+  var mannequinOutfit = 'robe-fleurie';
   var sheet = document.getElementById('sheet');
   var hudText = sheet ? sheet.querySelector('.hud-text') : null;
   var hudActions = sheet ? sheet.querySelector('.hud-actions') : null;
@@ -2894,8 +2897,22 @@
     mannequinEl.style.height = mh.toFixed(1) + 'px';
   }
 
+  /* Le mannequin du premier plan change de tenue selon la pièce survolée. */
+  function setMannequinOutfit(id) {
+    var g = byId(id);
+    if (!g || !g.imgMannequin || !mannequinImg) return;
+    if (mannequinOutfit === g.id) return;
+    mannequinOutfit = g.id;
+    mannequinImg.src = g.imgMannequin;
+    var cue = mannequinEl.querySelector('.cue');
+    if (cue) cue.textContent = g.name + ' · ' + g.price;
+    mannequinEl.setAttribute('aria-label', 'Mannequin — ' + g.name + ', ' + g.price + '. Voir la fiche.');
+  }
+  /* Précharger les cinq tenues du mannequin (changement instantané au survol). */
+  GARMENTS.forEach(function (g) { if (g.imgMannequin) { var im = new Image(); im.src = g.imgMannequin; } });
+
   mannequinEl.addEventListener('click', function () {
-    openGarment('robe-fleurie');
+    openGarment(mannequinOutfit);
     openSheet();
   });
 
@@ -3501,6 +3518,7 @@
     pulledId = id;
     resetParallax();
     defaultSelection(it.g);
+    setMannequinOutfit(it.g.id);
     fillSheet(it.g);
     updateZoomUi();
     placeItems();
@@ -3740,7 +3758,8 @@
           var r = img.getBoundingClientRect();
           it._restRect = { left: r.left, top: r.top, width: r.width, height: r.height };
         }
-            setRailView(it);
+        setMannequinOutfit(it.g.id);
+        setRailView(it);
       }
       el.classList.add('is-hover');
       setRailCue(it);
