@@ -894,24 +894,20 @@
   .cover-door-inside{
     background-image:url(assets/porte-interieur-v19.webp?v=19);background-color:#b89a78;
     clip-path:inset(4.49% 6.68% 0.96% 38.94%);
-    transition:filter .6s ease;
   }
-  .cover-door:hover .cover-door-inside,
-  .cover-door:focus-visible .cover-door-inside,
-  .cover-door.is-open .cover-door-inside{filter:brightness(.86) saturate(.96)}
   .cover-door-leaf{
     inset:4.49% 6.68% 0.96% 38.94%;
     background-image:url(assets/porte-vantail-v20.webp?v=20);
     transform-origin:100% 50%;
-    transition:transform .7s cubic-bezier(.3,.75,.25,1),box-shadow .5s ease;
+    transition:transform .7s cubic-bezier(.3,.75,.25,1),opacity .5s ease;
     backface-visibility:hidden;
     box-shadow:0 16px 30px rgba(20,12,5,.25);
   }
+  /* à l'ouverture, le battant pivote puis s'efface : son cadre devient transparent
+     et laisse voir l'intérieur ; le meneau et les montants fixes restent en place */
   .cover-door:hover .cover-door-leaf,
   .cover-door:focus-visible .cover-door-leaf,
-  .cover-door.is-open .cover-door-leaf{transform:rotateY(-58deg)}
-  .cover-door:hover .cover-door-leaf,
-  .cover-door:focus-visible .cover-door-leaf{box-shadow:0 26px 44px rgba(20,12,5,.35)}
+  .cover-door.is-open .cover-door-leaf{transform:rotateY(-58deg);opacity:0}
   .cover-scrim{
     position:absolute;inset:0;z-index:2;pointer-events:none;
     background:linear-gradient(to top,
@@ -1994,7 +1990,7 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v19.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — robe fleurie, cardigan en maille avec pantalon beige, blouse blanche avec jupe plissée caramel — et salon bohème à droite ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v21.webp?v=21" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, trois mannequins à taille humaine intégrés à la scène — cardigan en maille avec pantalon beige au premier plan, robe fleurie au centre, blouse blanche avec jupe plissée caramel à droite — et salon bohème à droite, logo « Clothes by Ana » sur le mur crème ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin mannequin-hot" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <span class="cue" aria-hidden="true">Robe fleurie · 135 €</span>
@@ -2161,7 +2157,7 @@
 <div class="modal" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about-card" role="document">
     <button class="modal-close" id="aboutClose" type="button" aria-label="Fermer">×</button>
-    <img src="assets/boutique-panorama-v19.webp" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
+    <img src="assets/boutique-panorama-v21.webp?v=21" alt="Le grand magasin Clothes by Ana : plafond anthracite, mur de pierre, mur d'exposition en chêne à gauche, portants noirs de vêtements clairs, table en chêne, trois mannequins et salon bohème dans un seul volume continu.">
     <div class="modal-copy">
       <a class="brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine">
         <img class="modal-logo" src="assets/logo-badge-blanc.svg" alt="Logo Clothes by Ana">
@@ -2431,7 +2427,7 @@
   };
   var ROOM_KEYS = ['salle1', 'salle2', 'salle3', 'salle4'];
   var activeRoom = 'salle1';
-  var MANNEQUIN = { x: 0.500, floor: 0.820, h: 0.380, aspect: 0.356 };
+  var MANNEQUIN = { x: 0.499, floor: 0.809, h: 0.363, aspect: 0.356 };
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
