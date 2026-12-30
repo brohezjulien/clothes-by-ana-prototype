@@ -364,6 +364,9 @@
   .mannequin:focus-visible .cue{opacity:1;transform:translate(-50%,0)}
   .mannequin:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:12px}
   .garments.has-active .mannequin .cue{display:none}
+  .extra-mannequin{pointer-events:none;cursor:default}
+  .extra-mannequin:hover img{transform:none;filter:drop-shadow(0 9px 10px rgba(49,33,18,.22))}
+  .garments.has-active .extra-mannequin{opacity:.28;filter:saturate(.7)}
   .shop.zooming .mannequin .cue{opacity:0 !important}
 
   .scene-caption{
@@ -871,7 +874,7 @@
     position:absolute;inset:0;
     background-size:100% 100%;background-repeat:no-repeat;background-position:center;
   }
-  .cover-door-inside{background-image:url(assets/porte-interieur-v12.webp?v=12);background-color:#b89a78}
+  .cover-door-inside{background-image:url(assets/porte-interieur-v16.webp?v=16);background-color:#b89a78}
   .cover-door-leaf{
     background-image:url(assets/porte-vitrine-v12.webp?v=12);
     transform-origin:100% 50%;
@@ -1917,7 +1920,7 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v10.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, lambris de chêne, sol en béton ciré, portants noirs à roulettes près des fenêtres, table en chêne au centre, mannequin et salon bohème à droite." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v16.webp" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, lambris de chêne, sol en béton ciré, portants noirs à roulettes près des fenêtres à gauche et deux portants devant le salon à droite, table en chêne au centre, plusieurs mannequins à taille humaine et salon bohème à droite ; le centre du magasin est dégagé." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
@@ -2303,27 +2306,17 @@
       label: 'Le cœur',
       eyebrow: 'Le cœur',
       title: 'Touchez une pièce ou le mannequin.',
-      zoom: 1.85,
-      zoomMobile: 1.35,
-      startX: 0.40,
+      zoom: 1.5,
+      zoomMobile: 1.22,
+      startX: 0.50,
       camY: 0.59,
-      rails: {
-        left: { x1: 0.513, y1: 0.445, x2: 0.601, y2: 0.407, f1: 0.721, f2: 0.760, out: 'right' }
-      },
+      rails: {},
       focus: [
         { label: 'Le magasin', room: 'salle1' },
         { label: 'Les portants', room: 'salle2' },
         { label: 'Le salon', room: 'salle4' }
       ],
-      slots: [
-        { garment: 'robe-fleurie', rail: 'left', x: 0.521, h: 0.192 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.5325, h: 0.199 },
-        { garment: 'blouse-blanche', rail: 'left', x: 0.544, h: 0.206 },
-        { garment: 'jupe-plissee', rail: 'left', x: 0.5555, h: 0.213 },
-        { garment: 'pantalon-fluide', rail: 'left', x: 0.567, h: 0.220 },
-        { garment: 'robe-fleurie', rail: 'left', x: 0.5785, h: 0.227 },
-        { garment: 'cardigan-maille', rail: 'left', x: 0.59, h: 0.233 }
-      ]
+      slots: []
     },
     salle4: {
       key: 'salle4',
@@ -2362,7 +2355,13 @@
   };
   var ROOM_KEYS = ['salle1', 'salle2', 'salle3', 'salle4'];
   var activeRoom = 'salle1';
-  var MANNEQUIN = { x: 0.400, floor: 0.820, h: 0.380, aspect: 0.38 };
+  var MANNEQUIN = { x: 0.500, floor: 0.820, h: 0.380, aspect: 0.38 };
+  /* mannequins décoratifs à taille humaine, répartis dans l'allée */
+  var EXTRA_MANNEQUINS = [
+    { x: 0.305, floor: 0.800, h: 0.300, outfit: 'blouse-blanche' },
+    { x: 0.345, floor: 0.865, h: 0.390, outfit: 'cardigan-maille' },
+    { x: 0.600, floor: 0.800, h: 0.280, outfit: 'jupe-plissee' }
+  ];
 
 
   var shop = document.getElementById('shop');
@@ -2616,6 +2615,25 @@
     railLists[rlK2].sort(function (a, b) { return a.x - b.x; });
   }
 
+  /* mannequins décoratifs : images fixes, à taille humaine, réparties autour
+     de l'allée (ils ne bloquent pas le survol des vêtements). */
+  var extraMens = [];
+  EXTRA_MANNEQUINS.forEach(function (spec) {
+    var g = byId(spec.outfit);
+    if (!g || !g.imgMannequin) return;
+    var el = document.createElement('div');
+    el.className = 'mannequin extra-mannequin';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.zIndex = '43';
+    var img = document.createElement('img');
+    img.src = g.imgMannequin;
+    img.alt = '';
+    img.draggable = false;
+    el.appendChild(img);
+    itemsEl.appendChild(el);
+    extraMens.push({ el: el, spec: spec });
+  });
+
   /* ---------- construire la vue liste ---------- */
   GARMENTS.forEach(function (g) {
     var card = document.createElement('article');
@@ -2728,7 +2746,9 @@
     var vx = Math.abs(slope) > 0.02
       ? rail.x1 + (HORIZON_Y - rail.y1) / slope
       : (rail.x1 < 0.5 ? 4.0 : -3.0);
-    geo.yaw = clamp(Math.atan(-(vx - 0.5) / FOCAL) * 180 / Math.PI, -38, 38);
+    var yawRaw = clamp(Math.atan(-(vx - 0.5) / FOCAL) * 180 / Math.PI, -38, 38);
+    if (Math.abs(yawRaw) < 12) yawRaw = (yawRaw < 0 ? -12 : 12);
+    geo.yaw = yawRaw;
     var theta = Math.atan((vx - 0.5) / FOCAL);
     var side = rail.out === 'left' ? -1 : 1;
     geo.vxOut = 0.5 - (FOCAL / Math.tan(theta)) * side;
@@ -2829,8 +2849,21 @@
     if (pulledId) placePieceTools();
     if (pulledId) placeHud();
     placeMannequin();
+    placeExtraMannequins();
     var hvEl = itemsEl.querySelector('.garment.is-hover');
     if (hvEl && items[hvEl.dataset.slot]) setRailCue(items[hvEl.dataset.slot]);
+  }
+
+  function placeExtraMannequins() {
+    if (!view.vw) return;
+    for (var i = 0; i < extraMens.length; i++) {
+      var m = extraMens[i], s = m.spec;
+      var h = s.h * view.dh, w = h * 0.38;
+      m.el.style.left = (view.ox + s.x * view.dw).toFixed(1) + 'px';
+      m.el.style.top = (view.oy + (s.floor - s.h) * view.dh).toFixed(1) + 'px';
+      m.el.style.width = w.toFixed(1) + 'px';
+      m.el.style.height = h.toFixed(1) + 'px';
+    }
   }
 
   function placeMannequin() {
@@ -3681,6 +3714,49 @@
       }
     }
   }
+  /* Le survol avance pièce par pièce le long de la tringle : si la souris passe
+     directement du vêtement 1 au vêtement 3, le 2 est montré au passage. */
+  var hoverTargetEl = null;
+  var hoverTicker = null;
+  function stopHoverSteps() {
+    if (hoverTicker) { clearInterval(hoverTicker); hoverTicker = null; }
+  }
+  function hoverStepTick() {
+    if (!hoverTargetEl) { stopHoverSteps(); return; }
+    var curEl = itemsEl.querySelector('.garment.is-hover');
+    if (curEl === hoverTargetEl) { stopHoverSteps(); return; }
+    var curIt = curEl ? items[curEl.dataset.slot] : null;
+    var tgtIt = items[hoverTargetEl.dataset.slot];
+    if (!curIt || !tgtIt || curIt.room !== tgtIt.room || curIt.rail !== tgtIt.rail) {
+      if (tgtIt) setHover(hoverTargetEl.el);
+      stopHoverSteps(); return;
+    }
+    var list = railLists[tgtIt.room + '|' + tgtIt.rail] || [];
+    var ci = list.indexOf(curIt), ti = list.indexOf(tgtIt);
+    if (ci < 0 || ti < 0) { setHover(tgtIt.el); stopHoverSteps(); return; }
+    if (ci === ti) { stopHoverSteps(); return; }
+    if (Math.abs(ti - ci) === 1) { setHover(tgtIt.el); stopHoverSteps(); return; }
+    var next = list[ci + (ti > ci ? 1 : -1)];
+    if (next) setHover(next.el);
+  }
+  function queueHover(targetEl) {
+    if (!targetEl) {
+      hoverTargetEl = null; stopHoverSteps(); clearHover(); return;
+    }
+    hoverTargetEl = targetEl;
+    var curEl = itemsEl.querySelector('.garment.is-hover');
+    if (curEl === targetEl) { stopHoverSteps(); return; }
+    var tgtIt = items[targetEl.dataset.slot];
+    if (!tgtIt) { stopHoverSteps(); return; }
+    var curIt = curEl ? items[curEl.dataset.slot] : null;
+    if (!curIt) { setHover(targetEl); stopHoverSteps(); return; }
+    if (curIt.room !== tgtIt.room || curIt.rail !== tgtIt.rail) { setHover(targetEl); stopHoverSteps(); return; }
+    var list = railLists[tgtIt.room + '|' + tgtIt.rail] || [];
+    var ci = list.indexOf(curIt), ti = list.indexOf(tgtIt);
+    if (ci < 0 || ti < 0 || Math.abs(ti - ci) <= 1) { setHover(targetEl); stopHoverSteps(); return; }
+    if (!hoverTicker) hoverTicker = setInterval(hoverStepTick, 130);
+  }
+
   /* sur une tringle, la pièce désignée est celle dont l'emplacement est le plus
      proche de la souris : en balayant la barre on passe toujours à la suivante
      ou à la précédente, même si elle est cachée derrière une voisine. */
@@ -3736,6 +3812,8 @@
     railCue.classList.add('is-on');
   }
   function clearHover() {
+    hoverTargetEl = null;
+    stopHoverSteps();
     var hs = itemsEl.querySelectorAll('.garment.is-hover');
     for (var i = 0; i < hs.length; i++) hs[i].classList.remove('is-hover');
     setRailView(null);
@@ -3767,7 +3845,7 @@
     if (e.pointerType !== 'mouse') return;
     if (e.target && e.target.closest && e.target.closest('.mannequin')) { clearHover(); return; }
     if (drag || zoom.open || itemsEl.classList.contains('has-active')) { clearHover(); return; }
-    setHover(hoverTargetAt(e.clientX, e.clientY));
+    queueHover(hoverTargetAt(e.clientX, e.clientY));
   }, { passive: true });
   itemsEl.addEventListener('pointerleave', function () { clearHover(); });
 
