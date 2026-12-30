@@ -1915,13 +1915,13 @@
   }
   /* changer d'article (v24) : flèches dessinées, à droite au milieu de l'écran ;
      empilées sur téléphone pour ne rien recouvrir du texte ni des coloris */
-  .swap-nav .swap-btn{top:calc(50% - 23px);width:44px;height:44px}
+  .swap-nav .swap-btn{width:44px;height:44px}
   .swap-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-  .swap-nav .swap-prev{left:auto;right:96px}
-  .swap-nav .swap-next{right:34px}
+  .swap-nav .swap-prev{top:calc(50% - 46px);left:auto;right:10px}
+  .swap-nav .swap-next{top:calc(50% + 6px);right:10px}
   @media (max-width:760px){
     .swap-nav .swap-btn{width:40px;height:40px}
-    .swap-nav .swap-prev{top:calc(50% - 46px);left:auto;right:10px}
+    .swap-nav .swap-prev{top:calc(50% - 46px);right:10px}
     .swap-nav .swap-next{top:calc(50% + 6px);right:10px}
   }
   body.simple .swap-nav{display:none !important}
@@ -2291,6 +2291,7 @@
       img: 'assets/robe-fleurie.webp', imgBack: 'assets/robe-fleurie-dos.webp',
       imgFabric: 'assets/matiere-robe-fleurie.webp', fabric: 'Coton léger, imprimé fleuri. Doux, fluide, respirant.',
       imgMannequin: 'assets/mannequin-robe-fleurie.webp',
+      imgMannequinBack: 'assets/mannequin-robe-fleurie-dos.webp',
       sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Une robe midi à fleurs, volants discrets et taille élastiquée. Douce, légère, à porter dès les beaux jours.',
       note: 'Ana : « Coup de cœur pour ses petites fleurs rose poudré. »'
@@ -2305,6 +2306,7 @@
       img: 'assets/blouse-blanche.webp', imgBack: 'assets/blouse-blanche-dos.webp',
       imgFabric: 'assets/matiere-blouse-blanche.webp', fabric: 'Coton voile et dentelle fine. Léger et délicat.',
       imgMannequin: 'assets/mannequin-blouse-blanche.webp',
+      imgMannequinBack: 'assets/mannequin-blouse-blanche-dos.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
       note: "Ana : « L'article qui se porte avec tout, du lundi au brunch. »"
@@ -2319,6 +2321,7 @@
       img: 'assets/cardigan-maille.webp', imgBack: 'assets/cardigan-maille-dos.webp',
       imgFabric: 'assets/matiere-cardigan-maille.webp', fabric: 'Grosse maille torsadée. Chaude et douce.',
       imgMannequin: 'assets/mannequin-cardigan-maille.webp',
+      imgMannequinBack: 'assets/mannequin-cardigan-maille-dos.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Grosse maille torsadée, boutons bois, coupe droite. Le compagnon des matins frais.',
       note: 'Ana : « Le genre de maille qu’on ne quitte plus dès septembre. »'
@@ -2333,6 +2336,7 @@
       img: 'assets/pantalon-fluide.webp', imgBack: 'assets/pantalon-fluide-dos.webp',
       imgFabric: 'assets/matiere-pantalon-fluide.webp', fabric: 'Tissu tissé beige, toucher sec et fluide.',
       imgMannequin: 'assets/mannequin-pantalon-fluide.webp',
+      imgMannequinBack: 'assets/mannequin-pantalon-fluide-dos.webp',
       sizes: ['34', '36', '38', '40'],
       desc: 'Taille haute, pinces et jambe large : il tombe joliment et allonge la silhouette.',
       note: 'Ana : « Mon bas préféré de la saison — il tombe tout seul. »'
@@ -2347,6 +2351,7 @@
       img: 'assets/jupe-plissee.webp', imgBack: 'assets/jupe-plissee-dos.webp',
       imgFabric: 'assets/matiere-jupe-plissee.webp', fabric: 'Satin plissé. Brillant, souple, très fluide.',
       imgMannequin: 'assets/mannequin-jupe-plissee.webp',
+      imgMannequinBack: 'assets/mannequin-jupe-plissee-dos.webp',
       sizes: ['XS', 'S', 'M', 'L'],
       desc: 'Satin plissé, taille élastiquée et tombé midi. Elle fait bouger une tenue très simple.',
       note: 'Ana : « Le caramel, cette année on en met partout. »'
@@ -2487,6 +2492,7 @@
   var mannequinEl = document.getElementById('mannequin');
   var mannequinImg = document.getElementById('mannequinImg');
   var mannequinOutfit = 'robe-fleurie';
+  var mannequinBack = false;
   var sheet = document.getElementById('sheet');
   var hudText = sheet ? sheet.querySelector('.hud-text') : null;
   var hudActions = sheet ? sheet.querySelector('.hud-actions') : null;
@@ -2935,25 +2941,74 @@
     var mw = mh * MANNEQUIN.aspect;
     var left = view.ox + MANNEQUIN.x * view.dw;
     var top = view.oy + (MANNEQUIN.floor - MANNEQUIN.h) * view.dh;
+    /* Pièce ouverte sur ordinateur : le mannequin quitte le centre (où la pièce
+       est présentée) et vient se placer à droite, entre la colonne d'actions et
+       les flèches précédent/suivant, pour montrer la pièce portée. */
+    var it = pulledId ? items[pulledId] : null;
+    if (it && it.hero && !zoom.open && view.vw > 900) {
+      var asp = it.el.classList.contains('flipped') ? it.hero.aspectBack : it.hero.aspectFront;
+      var heroR = it.hero.cx + (it.hero.height * asp) / 2;
+      var actR = heroR + 44 + 200;              /* colonne coloris / anneau / outils */
+      var bandL = actR + 14;
+      var bandR = view.vw - 10 - 44 - 14;       /* flèches empilées au bord droit */
+      var avail = bandR - bandL;
+      if (avail >= mw * 0.55) {
+        var sc = Math.min(1, avail / mw);
+        mh *= sc; mw *= sc;
+        left = (bandL + bandR) / 2;
+        top = (view.oy + MANNEQUIN.floor * view.dh) - mh;
+      }
+    } else if (it && it.hero && !zoom.open) {
+      /* téléphone/tablette : petite bande libre à gauche des tailles */
+      var aspM = it.el.classList.contains('flipped') ? it.hero.aspectBack : it.hero.aspectFront;
+      var gxL = it.hero.cx - (it.hero.height * aspM) / 2;
+      var bandRM = gxL - 8 - 46 - 8;
+      var availM = bandRM - 6;
+      if (availM >= mw * 0.3) {
+        var scM = Math.min(1, availM / mw);
+        mh *= scM; mw *= scM;
+        left = 6 + mw / 2;
+        top = (view.oy + MANNEQUIN.floor * view.dh) - mh;
+      }
+    }
     mannequinEl.style.left = left.toFixed(1) + 'px';
     mannequinEl.style.top = top.toFixed(1) + 'px';
     mannequinEl.style.width = mw.toFixed(1) + 'px';
     mannequinEl.style.height = mh.toFixed(1) + 'px';
   }
 
-  /* Le mannequin du premier plan change de tenue selon la pièce survolée. */
-  function setMannequinOutfit(id) {
-    var g = byId(id);
+  /* Le mannequin du premier plan change de tenue selon la pièce survolée, et
+     montre le dos de la pièce quand on la tourne (bouton « Tourner »). */
+  function paintMannequin() {
+    var g = byId(mannequinOutfit);
     if (!g || !g.imgMannequin || !mannequinImg) return;
-    if (mannequinOutfit === g.id) return;
-    mannequinOutfit = g.id;
-    mannequinImg.src = g.imgMannequin;
+    var src = (mannequinBack && g.imgMannequinBack) ? g.imgMannequinBack : g.imgMannequin;
+    if (mannequinImg.getAttribute('src') !== src) mannequinImg.src = src;
     var cue = mannequinEl.querySelector('.cue');
     if (cue) cue.textContent = g.name + ' · ' + g.price;
     mannequinEl.setAttribute('aria-label', 'Mannequin — ' + g.name + ', ' + g.price + '. Voir la fiche.');
   }
-  /* Précharger les cinq tenues du mannequin (changement instantané au survol). */
-  GARMENTS.forEach(function (g) { if (g.imgMannequin) { var im = new Image(); im.src = g.imgMannequin; } });
+  function setMannequinOutfit(id) {
+    var g = byId(id);
+    if (!g || !g.imgMannequin) return;
+    if (mannequinOutfit === g.id && !mannequinBack) return;
+    mannequinOutfit = g.id;
+    mannequinBack = false;
+    paintMannequin();
+  }
+  function setMannequinBack(back) {
+    back = !!back;
+    if (mannequinBack === back) return;
+    var g = byId(mannequinOutfit);
+    if (!g || !g.imgMannequinBack) return;
+    mannequinBack = back;
+    paintMannequin();
+  }
+  /* Précharger les cinq tenues du mannequin, face et dos (changement instantané). */
+  GARMENTS.forEach(function (g) {
+    if (g.imgMannequin) { var im = new Image(); im.src = g.imgMannequin; }
+    if (g.imgMannequinBack) { var im2 = new Image(); im2.src = g.imgMannequinBack; }
+  });
 
   mannequinEl.addEventListener('click', function () {
     openGarment(mannequinOutfit);
@@ -3255,6 +3310,7 @@
 
   /* ---------- retourner la pièce / passer à l'article suivant ---------- */
   function resetFlips() {
+    setMannequinBack(false);
     for (var id in items) {
       var el = items[id].el;
       el.classList.remove('flipped', 'fabric', 'fabric-entering', 'zooming', 'is-hover', 'is-rail-hover');
@@ -3275,7 +3331,9 @@
   function toggleFlip() {
     if (!pulledId || !items[pulledId]) return;
     if (items[pulledId].el.classList.contains('fabric')) return;
-    items[pulledId].el.classList.toggle('flipped');
+    var el = items[pulledId].el;
+    el.classList.toggle('flipped');
+    setMannequinBack(el.classList.contains('flipped'));
     updateZoomUi();
     placePieceTools();
     placeMannequin();
