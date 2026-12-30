@@ -34,7 +34,7 @@
     overflow-x:hidden;
   }
   body:not(.simple){overflow:hidden; height:100dvh}
-  body.simple{overflow-y:auto}
+  body.simple{overflow:hidden}
   body.locked{overflow:hidden}
   button{font:inherit;color:inherit}
   img{display:block}
@@ -472,8 +472,22 @@
     color:var(--muted);
     font-size:12px;
   }
-  body.simple .shop{display:none}
-  body.simple .grid-view{display:grid}
+  /* « Nos articles » (v24) : le magasin reste en fond, assombri comme quand un
+     article est sorti du portant, et la liste s'affiche en calque devant. */
+  body.simple .grid-view{
+    display:grid;
+    position:fixed;inset:0;z-index:50;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    align-content:start;
+    background:rgba(13,11,8,.5);
+  }
+  body.simple .shop-bg,body.simple .shop-posts{filter:brightness(.42) saturate(.82)}
+  body.simple .garment{opacity:.24;filter:saturate(.7);pointer-events:none}
+  body.simple .mannequin{opacity:.3;filter:saturate(.7) brightness(.8);pointer-events:none}
+  body.simple .scene-caption,body.simple .swap-nav,body.simple .piece-tools,
+  body.simple .rail-cue,body.simple .zoom-hud,body.simple .zoom-arrow,
+  body.simple .zoom-note,body.simple .zoom-catcher{opacity:0 !important;visibility:hidden !important;pointer-events:none !important}
+  body.simple .shop::before{display:none}
   .grid-card{display:flex;flex-direction:column;gap:12px}
   .grid-look{
     background:var(--paper-2);border-radius:16px;
@@ -1148,8 +1162,7 @@
   ::selection{background:var(--copper);color:var(--night)}
   .eyebrow{color:var(--cream-faint);font-size:10px;letter-spacing:.2em}
   body.menu-open{overflow:hidden}
-  body.sheet-open .piece-tools,
-  body.sheet-open .swap-nav{display:none !important}
+  body.sheet-open .piece-tools{display:none !important}
   .nav-link:focus-visible{outline:none;text-decoration:underline;text-underline-offset:6px}
   .room-tab:focus-visible{outline:none;border-bottom:1px solid var(--cream)}
   .modal-close:focus-visible,.icon-btn:focus-visible,.menu-close:focus-visible,
@@ -1415,13 +1428,14 @@
     text-shadow:0 1px 10px rgba(0,0,0,.7);
   }
   .zoom-note{
-    padding:4px 0 4px 16px;border:0;border-left:1px solid var(--copper);
-    border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
+    padding:12px 26px 12px 16px;border:0;border-left:1px solid var(--copper);
+    border-radius:0;box-shadow:none;backdrop-filter:none;
+    background:linear-gradient(90deg, rgba(13,11,8,.82) 0%, rgba(13,11,8,.64) 58%, rgba(13,11,8,.16) 100%);
     color:var(--cream);
   }
   .zoom-note-kicker{color:var(--copper)}
-  .zoom-note-title{color:var(--cream);font-weight:400}
-  .zoom-note-text{color:var(--cream-soft)}
+  .zoom-note-title{color:var(--cream);font-weight:400;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  .zoom-note-text{color:var(--cream-soft);text-shadow:0 1px 10px rgba(0,0,0,.5)}
 
   /* la pièce tirée : contenu intégré sur un dégradé, sans carte */
   .sheet{
@@ -1833,7 +1847,7 @@
     position:absolute;left:var(--pad);bottom:22px;margin:0;pointer-events:none;
     color:var(--cream-faint);font-size:9px;letter-spacing:.06em;
   }
-  body.zooming .piece-hud{opacity:0;visibility:hidden;pointer-events:none}
+  body.zooming .piece-hud{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;transition:none !important}
 
   /* sur téléphone et tablette : le texte en haut, la pièce au centre, les actions en bas */
   @media (max-width:900px){
@@ -1891,7 +1905,7 @@
   .piece-hud.hud-tight .hud-add{width:96px;height:96px;padding:10px;font-size:8px}
   .piece-hud.hud-tight .hud-add svg{width:14px;height:14px}
 
-  /* le badge de coin bas-gauche garde sa colonne sur la page « Nos pièces » */
+  /* le badge de coin bas-gauche garde sa colonne sur la page « Nos articles » */
   body.simple .grid-view{padding-left:calc(clamp(20px,5vw,64px) + 40px)}
   @media (max-width:760px){
     body.simple .grid-view{padding-left:78px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1899,6 +1913,19 @@
   @media (max-width:360px){
     body.simple .grid-view{grid-template-columns:1fr}
   }
+  /* changer d'article (v24) : flèches dessinées, à droite au milieu de l'écran ;
+     empilées sur téléphone pour ne rien recouvrir du texte ni des coloris */
+  .swap-nav .swap-btn{top:calc(50% - 23px);width:44px;height:44px}
+  .swap-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .swap-nav .swap-prev{left:auto;right:96px}
+  .swap-nav .swap-next{right:34px}
+  @media (max-width:760px){
+    .swap-nav .swap-btn{width:40px;height:40px}
+    .swap-nav .swap-prev{top:calc(50% - 46px);left:auto;right:10px}
+    .swap-nav .swap-next{top:calc(50% + 6px);right:10px}
+  }
+  body.simple .swap-nav{display:none !important}
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-delay:0s !important;scroll-behavior:auto !important}
   }
@@ -1917,7 +1944,7 @@
   </a>
   <nav class="main-nav" aria-label="Navigation principale">
     <button class="nav-link" type="button" data-nav="boutique">La boutique</button>
-    <button class="nav-link" type="button" data-nav="pieces">Nos pièces</button>
+    <button class="nav-link" type="button" data-nav="pieces">Nos articles</button>
     <button class="nav-link" type="button" data-nav="cabine">La Cabine</button>
     <button class="nav-link" type="button" data-nav="about">À propos de nous</button>
   </nav>
@@ -1946,7 +1973,7 @@
   </div>
   <div class="mobile-menu-links">
     <button class="nav-link" type="button" data-nav="boutique">La boutique</button>
-    <button class="nav-link" type="button" data-nav="pieces">Nos pièces</button>
+    <button class="nav-link" type="button" data-nav="pieces">Nos articles</button>
     <button class="nav-link" type="button" data-nav="cabine">La Cabine</button>
     <button class="nav-link" type="button" data-nav="about">À propos de nous</button>
   </div>
@@ -1999,7 +2026,7 @@
 <main>
   <section class="shop" id="shop" aria-label="La boutique Clothes by Ana, vue en perspective">
     <div class="world" id="world">
-      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v22.webp?v=22" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, deux mannequins au fond — cardigan en maille avec pantalon beige à gauche près du mur de pierre, blouse blanche avec jupe plissée caramel à droite — et un mannequin au premier plan qui change de tenue au survol des pièces, salon bohème à droite, logo « Clothes by Ana » sur le mur crème ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
+      <img class="shop-bg" id="shopBg" src="assets/boutique-panorama-v22.webp?v=22" alt="Le grand magasin Clothes by Ana, un seul volume continu sans cloisons ni arches : plafond anthracite, mur de pierre avec des étagères de sacs et d'écharpes, grand mur d'exposition en chêne à gauche avec accessoires et éclairage chaud, sol en béton ciré, portants noirs à roulettes et deux portants devant le salon à droite, table en chêne au centre, deux mannequins au fond — cardigan en maille avec pantalon beige à gauche près du mur de pierre, blouse blanche avec jupe plissée caramel à droite — et un mannequin au premier plan qui change de tenue au survol des articles, salon bohème à droite, logo « Clothes by Ana » sur le mur crème ; aucune fenêtre à l'intérieur, le centre du magasin est dégagé." draggable="false">
       <div class="garments" id="items">
         <button class="mannequin" id="mannequin" type="button" aria-label="Mannequin — Robe fleurie, 135 €. Voir la fiche.">
           <img id="mannequinImg" src="assets/mannequin-robe-fleurie.webp" alt="" draggable="false">
@@ -2012,21 +2039,21 @@
     <div class="scene-caption" id="caption">
       <div class="cap-left">
         <p class="eyebrow" id="sceneEyebrow">Le magasin</p>
-        <h1 id="sceneTitle">Touchez une pièce ou le mannequin.</h1>
+        <h1 id="sceneTitle">Touchez un article ou le mannequin.</h1>
       </div>
       <div class="cap-right">
-        <p class="lede">Un seul grand magasin : touchez une pièce pour la sortir de sa tringle ou le mannequin pour découvrir sa tenue.</p>
+        <p class="lede">Un seul grand magasin : touchez un article pour le sortir de sa tringle ou le mannequin pour découvrir sa tenue.</p>
         <ul class="hints">
-          <li><span aria-hidden="true">✋</span> Touchez une pièce</li>
-          <li><span aria-hidden="true">↗</span> Tirez-la vers vous</li>
-          <li class="hover-hint">Cintres : passez d'une pièce à l'autre</li>
+          <li><span aria-hidden="true">✋</span> Touchez un article</li>
+          <li><span aria-hidden="true">↗</span> Tirez-le vers vous</li>
+          <li class="hover-hint">Cintres : passez d'un article à l'autre</li>
         </ul>
         <p class="fine">Retrait à Huy · Livraison · Retours 14 jours</p>
       </div>
     </div>
     <div class="swap-nav" id="swapNav" aria-hidden="true">
-      <button class="swap-btn swap-prev" id="swapPrev" type="button" aria-label="Article précédent">←</button>
-      <button class="swap-btn swap-next" id="swapNext" type="button" aria-label="Article suivant">→</button>
+      <button class="swap-btn swap-prev" id="swapPrev" type="button" aria-label="Article précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button>
+      <button class="swap-btn swap-next" id="swapNext" type="button" aria-label="Article suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
     </div>
     <div class="zoom-catcher" id="zoomCatcher" aria-hidden="true"></div>
     <div class="zoom-hud" id="zoomHud" aria-hidden="true">
@@ -2043,11 +2070,11 @@
       <p class="zoom-note-text" id="zoomNoteText"></p>
     </aside>
     <div class="piece-tools" id="pieceTools" aria-hidden="true">
-      <button class="piece-tool" id="toolTurn" type="button" aria-label="Tourner la pièce (voir le dos)">
+      <button class="piece-tool" id="toolTurn" type="button" aria-label="Tourner l'article (voir le dos)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
         Tourner
       </button>
-      <button class="piece-tool" id="toolZoom" type="button" aria-label="Zoomer sur la pièce">
+      <button class="piece-tool" id="toolZoom" type="button" aria-label="Zoomer sur l'article">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
         Zoom
       </button>
@@ -2062,17 +2089,17 @@
     </div>
   </section>
 
-  <section class="grid-view" id="gridView" aria-label="Toutes les pièces, vue liste">
-    <h2 class="grid-intro">Toutes les pièces</h2>
-    <p class="grid-note">Les pièces de la saison, dans l'esprit de la boutique. Chacune se découvre aussi sur les portants.</p>
+  <section class="grid-view" id="gridView" aria-label="Tous les articles, vue liste">
+    <h2 class="grid-intro">Tous les articles</h2>
+    <p class="grid-note">Les articles de la saison, dans l'esprit de la boutique. Chacun se découvre aussi sur les portants.</p>
   </section>
 </main>
 
-<aside class="piece-hud" id="sheet" aria-hidden="true" aria-label="La pièce tirée du portant">
+<aside class="piece-hud" id="sheet" aria-hidden="true" aria-label="L'article tiré du portant">
   <a class="brand-home hud-logo" href="#" aria-label="Clothes by Ana — retour à la vitrine">
     <img src="assets/logo-badge-blanc.svg" alt="Clothes by Ana">
   </a>
-  <button class="icon-btn hud-close" id="sheetClose" type="button" aria-label="Fermer la pièce">×</button>
+  <button class="icon-btn hud-close" id="sheetClose" type="button" aria-label="Fermer l'article">×</button>
 
   <!-- le nom, la description et le mot d'Ana : une étiquette de mur, sans carte -->
   <div class="hud-text">
@@ -2110,10 +2137,10 @@
       <button class="link-btn" id="sheetOrder" type="button">Commander</button>
       <button class="link-btn" id="tryBtn" type="button">Essayer dans la cabine</button>
     </div>
-    <div class="hud-views" aria-label="Regarder la pièce autrement">
+    <div class="hud-views" aria-label="Regarder l'article autrement">
       <button class="chip-btn" id="sheetTurn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
-        <span>Tourner la pièce</span>
+        <span>Tourner l'article</span>
       </button>
       <button class="chip-btn" id="sheetZoom" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/><path d="M11 8v6M8 11h6"/></svg>
@@ -2159,7 +2186,7 @@
       </a>
       <p class="eyebrow">La Cabine</p>
       <h2 id="cabineTitle">La Cabine arrive juste après la boutique.</h2>
-      <p>Vous pourrez y déposer votre photo : la pièce choisie sur le portant s'affichera portée sur vous, comme dans un miroir. Le module d'essayage est en préparation.</p>
+      <p>Vous pourrez y déposer votre photo : l'article choisi sur le portant s'affichera porté sur vous, comme dans un miroir. Le module d'essayage est en préparation.</p>
       <button class="btn primary" id="modalBack" type="button">Revenir à la boutique</button>
     </div>
   </div>
@@ -2175,9 +2202,9 @@
       </a>
       <p class="eyebrow">À propos de nous</p>
       <h2 id="aboutTitle">Des vêtements choisis avec soin, près de chez vous.</h2>
-      <p>Clothes by Ana est une boutique de vêtements neufs et d'accessoires, pensée entre Huy et Nandrin. Ana y réunit des créateurs belges et des pièces choisies pour leur coupe, leur matière et le plaisir de les porter.</p>
+      <p>Clothes by Ana est une boutique de vêtements neufs et d'accessoires, pensée entre Huy et Nandrin. Ana y réunit des créateurs belges et des articles choisis pour leur coupe, leur matière et le plaisir de les porter.</p>
       <p>Le site est conçu comme la boutique elle-même : on pousse la porte, on entre dans le grand magasin, puis on se déplace d'un clic entre les portants, le cœur et le salon. Un vêtement se sort de sa tringle pour être regardé de plus près.</p>
-      <p>La Cabine complétera bientôt cette visite : votre photo, la pièce du portant, et l'essayage sur vous.</p>
+      <p>La Cabine complétera bientôt cette visite : votre photo, l'article du portant, et l'essayage sur vous.</p>
       <button class="btn primary" id="aboutEnter" type="button">Découvrir la boutique</button>
     </div>
   </div>
@@ -2280,7 +2307,7 @@
       imgMannequin: 'assets/mannequin-blouse-blanche.webp',
       sizes: ['S', 'M', 'L'],
       desc: 'Coton léger, dentelle fine aux épaules et manches bouffantes. Se porte avec un jean ou un pantalon fluide.',
-      note: 'Ana : « La pièce qui se porte avec tout, du lundi au brunch. »'
+      note: "Ana : « L'article qui se porte avec tout, du lundi au brunch. »"
     },
     {
       id: 'cardigan-maille', name: 'Cardigan en maille', price: '125 €', priceValue: 125, color: 'Écru',
@@ -2340,7 +2367,7 @@
       key: 'salle1',
       label: 'Le magasin',
       eyebrow: 'Le magasin',
-      title: 'Touchez une pièce ou le mannequin.',
+      title: 'Touchez un article ou le mannequin.',
       zoom: 1,
       zoomMobile: 1,
       startX: 0.50,
@@ -2356,7 +2383,7 @@
       key: 'salle2',
       label: 'Les portants',
       eyebrow: 'Les portants',
-      title: 'Touchez une pièce du portant.',
+      title: 'Touchez un article du portant.',
       zoom: 2.0,
       zoomMobile: 1.20,
       startX: 0.165,
@@ -2388,7 +2415,7 @@
       key: 'salle3',
       label: 'Le cœur',
       eyebrow: 'Le cœur',
-      title: 'Touchez une pièce ou le mannequin.',
+      title: 'Touchez un article ou le mannequin.',
       zoom: 1.5,
       zoomMobile: 1.22,
       startX: 0.50,
@@ -2405,7 +2432,7 @@
       key: 'salle4',
       label: 'Le salon',
       eyebrow: 'Le salon',
-      title: 'Touchez une pièce du portant.',
+      title: 'Touchez un article du portant.',
       zoom: 2.2,
       zoomMobile: 1.10,
       startX: 0.80,
@@ -2619,7 +2646,7 @@
     art.dataset.rail = slot.rail;
     art.tabIndex = 0;
     art.setAttribute('role', 'button');
-    art.setAttribute('aria-label', g.name + ', ' + g.price + '. Tirer vers soi ou appuyer pour ouvrir la pièce.');
+    art.setAttribute('aria-label', g.name + ', ' + g.price + ". Tirer vers soi ou appuyer pour ouvrir l'article.");
     art.style.zIndex = String(Math.round(slot.h * 100));
 
     var cue = document.createElement('span');
@@ -2699,7 +2726,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn small outline';
-    btn.textContent = 'Voir la pièce';
+    btn.textContent = "Voir l'article";
     btn.addEventListener('click', function () { openFromGrid(g.id); });
     card.appendChild(look);
     card.appendChild(meta);
@@ -2933,7 +2960,10 @@
     openSheet();
   });
 
-  function layout() { computeView(); }
+  function layout() {
+    computeView();
+    if (zoom.open) { placeZoomNote(zoom.mode); drawZoomArrow(zoom.mode); }
+  }
 
   /* ---------- circuler dans le magasin : les zones ---------- */
   function stopPanAnim() {
@@ -3251,13 +3281,17 @@
     placeMannequin();
   }
 
+  /* Les flèches font défiler tous les articles du magasin, dans l'ordre des
+     portants (gauche puis droite) : l'article suivant sort de sa tringle et la
+     surbrillance du magasin suit, l'ancien retourne sur la sienne. */
   function swapGarment(dir) {
-    if (!pulledId) return;
-    var current = items[pulledId] ? items[pulledId].g.id : null;
-    var idx = 0;
-    for (var i = 0; i < GARMENTS.length; i++) if (GARMENTS[i].id === current) { idx = i; break; }
-    var next = GARMENTS[(idx + dir + GARMENTS.length) % GARMENTS.length];
-    openGarment(next.id);
+    if (!pulledId || !items[pulledId]) return;
+    var keys = Object.keys(items);
+    if (!keys.length) return;
+    var idx = keys.indexOf(pulledId);
+    if (idx < 0) idx = 0;
+    var next = keys[(idx + dir + keys.length) % keys.length];
+    openGarment(next);
   }
 
   toolTurn.addEventListener('click', toggleFlip);
@@ -3290,7 +3324,7 @@
       zoomNoteTitle.textContent = f.name;
       zoomNoteText.textContent = f.desc;
     } else {
-      zoomNoteKicker.textContent = 'La pièce';
+      zoomNoteKicker.textContent = "L'article";
       zoomNoteTitle.textContent = g.name;
       zoomNoteText.textContent = g.desc;
     }
@@ -3310,22 +3344,54 @@
     return { x: hero.cx - w * 0.25, y: hero.top + h * 0.34 };
   }
 
+  /* Le texte du zoom se place juste à côté du détail que la flèche désigne
+     (à gauche ou à droite, sinon au-dessus ou en dessous), jamais dans un coin. */
+  function placeZoomNote(mode) {
+    var tg = zoomArrowTarget(mode);
+    var w = zoomNote.offsetWidth || 340, h = zoomNote.offsetHeight || 96;
+    var vw = view.vw || window.innerWidth, vh = view.vh || window.innerHeight;
+    var headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 62;
+    var pad = 14, topMin = headerH + 12, botMax = vh - 64;
+    var gap = vw < 760 ? 42 : 56;
+    var side, left, top;
+    if (tg.x - gap - w >= pad) { left = tg.x - gap - w; top = tg.y - h / 2; side = 'right'; }
+    else if (tg.x + gap + w <= vw - pad) { left = tg.x + gap; top = tg.y - h / 2; side = 'left'; }
+    else if (tg.y - gap - h >= topMin) { left = tg.x - w / 2; top = tg.y - gap - h; side = 'bottom'; }
+    else if (tg.y + gap + h <= botMax) { left = tg.x - w / 2; top = tg.y + gap; side = 'top'; }
+    else { left = tg.x - w / 2; top = vh - h - 64; side = 'bottom'; }
+    left = clamp(left, pad, Math.max(pad, vw - w - pad));
+    top = clamp(top, topMin, Math.max(topMin, botMax - h));
+    zoomNote.style.left = left.toFixed(1) + 'px';
+    zoomNote.style.top = top.toFixed(1) + 'px';
+    zoomNote.style.bottom = 'auto';
+    zoomNote.style.right = 'auto';
+    zoomNote.dataset.side = side;
+  }
+
   function drawZoomArrow(mode) {
-    var sx = zoomNote.offsetLeft + zoomNote.offsetWidth * 0.55;
-    var sy = zoomNote.offsetTop - 8;
+    var nl = zoomNote.offsetLeft, nt = zoomNote.offsetTop;
+    var nw = zoomNote.offsetWidth, nh = zoomNote.offsetHeight;
     var t = zoomArrowTarget(mode);
     var tx = t.x, ty = t.y;
+    var side = zoomNote.dataset.side || 'right';
+    var sx, sy;
+    if (side === 'right') { sx = nl + nw + 6; sy = clamp(ty, nt + 16, nt + nh - 16); }
+    else if (side === 'left') { sx = nl - 6; sy = clamp(ty, nt + 16, nt + nh - 16); }
+    else if (side === 'bottom') { sx = clamp(tx, nl + 16, nl + nw - 16); sy = nt + nh + 6; }
+    else { sx = clamp(tx, nl + 16, nl + nw - 16); sy = nt - 6; }
     var dx = tx - sx, dy = ty - sy;
-    var c1x = sx + dx * 0.08;
-    var c1y = sy - Math.max(46, Math.abs(dy) * 0.42);
-    var c2x = tx - dx * 0.28;
-    var c2y = ty + Math.max(34, Math.abs(dy) * 0.22);
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var bend = Math.min(26, d * 0.22);
+    var qx = sx + dx * 0.5, qy = sy + dy * 0.5;
+    if (Math.abs(dx) >= Math.abs(dy)) qy -= bend; else qx += (dx >= 0 ? bend : -bend);
+    var c1x = sx + (qx - sx) * 0.66, c1y = sy + (qy - sy) * 0.66;
+    var c2x = tx + (qx - tx) * 0.66, c2y = ty + (qy - ty) * 0.66;
     zoomArrowLine.setAttribute('d',
       'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) +
       ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) +
       ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) +
       ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1));
-    var ang = Math.atan2(ty - c2y, tx - c2x);
+    var ang = Math.atan2(ty - qy, tx - qx);
     var len = 13, spread = 0.5;
     var a1 = ang + Math.PI - spread, a2 = ang + Math.PI + spread;
     var h1x = tx + len * Math.cos(a1), h1y = ty + len * Math.sin(a1);
@@ -3384,6 +3450,7 @@
     setZoomNoteContent(mode);
     zoomNoteTimer = setTimeout(function () {
       if (!zoom.open) return;
+      placeZoomNote(mode);
       zoomNote.classList.add('is-shown');
       zoomNote.setAttribute('aria-hidden', 'false');
       drawZoomArrow(mode);
@@ -4004,6 +4071,7 @@
     document.body.classList.add('simple');
     resetParallax();
     updateHeaderNav();
+    if (gridView) gridView.scrollTop = 0;
     window.scrollTo(0, 0);
     requestAnimationFrame(function () { layout(); });
   }
@@ -4045,7 +4113,7 @@
     if (!cart.length) {
       var empty = document.createElement('p');
       empty.className = 'cart-empty';
-      empty.textContent = "Votre panier est vide pour l'instant. Tirez une pièce du portant pour commencer.";
+      empty.textContent = "Votre panier est vide pour l'instant. Tirez un article du portant pour commencer.";
       cartLines.appendChild(empty);
     }
     var total = 0;
