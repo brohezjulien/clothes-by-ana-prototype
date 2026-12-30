@@ -63,19 +63,6 @@
   .mark{white-space:nowrap;flex:0 0 auto}
   .mark img{height:52px;width:auto;display:block}
   .brand-home img{display:block}
-  .brand-corner{
-    position:fixed;left:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vh,26px);
-    z-index:64;width:clamp(46px,4.4vw,58px);display:block;line-height:0;
-    pointer-events:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.38));
-    transition:transform .25s ease,opacity .25s ease,visibility .25s ease;
-  }
-  .brand-corner img{width:100%;height:auto;display:block}
-  .brand-corner:hover{transform:translateY(-2px) scale(1.03)}
-  .brand-corner:focus-visible img{outline:2px solid var(--cream);outline-offset:4px;border-radius:50%}
-  body.locked .brand-corner,
-  body.sheet-open .brand-corner,
-  body.cart-open .brand-corner,
-  body.menu-open .brand-corner{opacity:0;visibility:hidden;pointer-events:none}
   .main-nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);margin-left:auto}
   .nav-link{
     position:relative;border:0;background:none;cursor:pointer;
@@ -1383,7 +1370,6 @@
   .scene-caption{
     left:0;right:0;bottom:0;width:auto;max-width:none;z-index:45;
     padding:92px clamp(22px,4vw,52px) clamp(20px,3.6vh,40px);
-    padding-left:calc(clamp(22px,4vw,52px) + 76px);
     border:0;border-radius:0;background:linear-gradient(to top, rgba(9,7,5,.88) 0%, rgba(9,7,5,.62) 34%, rgba(9,7,5,.25) 66%, rgba(9,7,5,0) 100%);
     backdrop-filter:none;box-shadow:none;color:var(--cream);
     align-items:flex-end;gap:26px;pointer-events:none;
@@ -1696,11 +1682,11 @@
     .room-tab{font-size:8.8px;letter-spacing:.14em;padding:4px 0}
     .scene-caption{
       left:0;right:0;bottom:0;display:block;width:auto;max-width:none;
-      padding:76px 20px 20px 82px;border-radius:0;
+      padding:52px 20px calc((100vw - 24px) / 4.682 + 43px);border-radius:0;
     }
-    .scene-caption h1{font-size:clamp(27px,8vw,36px);font-weight:400}
-    .scene-caption .lede{font-size:12px;margin-top:8px}
-    .hints{margin-top:10px;gap:12px}
+    .scene-caption h1{font-size:clamp(25px,7.2vw,33px);font-weight:400}
+    .scene-caption .lede{display:none}
+    .hints{margin-top:11px;gap:9px 12px}
     .hints li{font-size:8.8px;padding:0}
     .scene-caption .fine{display:none}
     .swap-btn{top:calc(var(--header-h, 64px) + 70px);border-color:var(--cream-line)}
@@ -1821,11 +1807,6 @@
   .hud-add:hover,.hud-add.is-added{background:var(--cream);color:var(--night);transform:scale(1.03)}
   .hud-add:focus-visible{outline:1px solid var(--cream);outline-offset:5px}
   .hud-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-  .hud-logo{
-    position:absolute;top:18px;left:var(--pad);z-index:4;
-    width:50px;pointer-events:auto;
-  }
-  .hud-logo img{width:100%;height:auto;display:block}
   .hud-views{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
   .hud-views .chip-btn{
     display:inline-flex;align-items:center;gap:9px;justify-content:flex-start;
@@ -1890,7 +1871,6 @@
     .hud-add svg{width:15px;height:15px}
     .hud-links{flex-direction:row;gap:14px;align-items:center}
     .hud-links .link-btn{font-size:10px}
-    .hud-logo{top:16px;left:18px;width:42px}
     .hud-views{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:0;align-items:center}
     .hud-views .chip-btn{
       min-width:0;min-height:36px;padding:8px 11px;gap:6px;
@@ -1905,14 +1885,6 @@
   .piece-hud.hud-tight .hud-add{width:96px;height:96px;padding:10px;font-size:8px}
   .piece-hud.hud-tight .hud-add svg{width:14px;height:14px}
 
-  /* le badge de coin bas-gauche garde sa colonne sur la page « Nos articles » */
-  body.simple .grid-view{padding-left:calc(clamp(20px,5vw,64px) + 40px)}
-  @media (max-width:760px){
-    body.simple .grid-view{padding-left:78px;grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
-  @media (max-width:360px){
-    body.simple .grid-view{grid-template-columns:1fr}
-  }
   /* changer d'article (v24) : flèches dessinées, à droite au milieu de l'écran ;
      empilées sur téléphone pour ne rien recouvrir du texte ni des coloris */
   .swap-nav .swap-btn{width:44px;height:44px}
@@ -1933,6 +1905,55 @@
     .hud-views{gap:5px}
     .hud-views .chip-btn{padding:7px 8px;gap:4px;font-size:7px;letter-spacing:.06em;min-height:34px}
     .hud-views .chip-btn svg{width:12px;height:12px}
+  }
+
+  /* ================= v26 — barre panoramique mobile =================
+     un bandeau en bas de l'écran qui montre tout le magasin (les 24 articles
+     et le mannequin), avec un cadre pour la partie visible ; on fait glisser
+     le bandeau pour se promener, on touche un point pour sortir l'article. */
+  .pano-bar{
+    display:none;
+    position:absolute;left:12px;right:12px;z-index:48;
+    bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+    touch-action:none;-webkit-user-select:none;user-select:none;
+    transition:opacity .25s ease, visibility .25s ease;
+  }
+  .pano-view{
+    position:relative;width:100%;aspect-ratio:1400 / 299;border-radius:12px;overflow:hidden;
+    background:#14100c url("assets/boutique-panorama-bande-v26.webp?v=26") center / 100% 100% no-repeat;
+    box-shadow:0 14px 34px rgba(0,0,0,.46), 0 0 0 1px rgba(242,232,214,.22);
+  }
+  .pano-frame{
+    position:absolute;top:0;bottom:0;left:0;width:30%;
+    border:2px solid rgba(248,240,226,.96);border-radius:11px;
+    box-shadow:0 0 0 999px rgba(8,6,4,.46);
+    pointer-events:none;
+  }
+  .pano-dots{position:relative;height:18px;margin-top:3px}
+  .pano-dot{
+    position:absolute;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;
+    background:rgba(244,234,218,.80);
+    box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 1px 4px rgba(0,0,0,.45);
+  }
+  .pano-dot.is-mannequin{
+    width:6px;height:6px;margin-left:-3px;bottom:3px;
+    background:var(--copper);
+    box-shadow:0 0 0 1px rgba(0,0,0,.45), 0 0 8px rgba(196,142,92,.75);
+  }
+  .pano-bar.is-dragging .pano-frame{border-color:#fff}
+  .hints .pano-hint{display:none}
+  @media (max-width:760px){
+    .pano-bar{display:block}
+    .hints .pano-hint{display:inline-flex}
+    body.is-cover .pano-bar,
+    body.locked .pano-bar,
+    body.cart-open .pano-bar,
+    body.menu-open .pano-bar,
+    body.simple .pano-bar,
+    .shop.has-active .pano-bar,
+    .shop.zooming .pano-bar{
+      opacity:0 !important;visibility:hidden !important;pointer-events:none !important;
+    }
   }
 </style>
 </head>
@@ -1959,10 +1980,6 @@
     </button>
   </div>
 </header>
-
-<a class="brand-corner brand-home" href="#" aria-label="Clothes by Ana — retour à la vitrine" title="Retour à la vitrine">
-  <img src="assets/logo-badge-blanc.svg" alt="Clothes by Ana">
-</a>
 
 <nav class="mobile-menu" id="mobileMenu" aria-label="Menu" aria-hidden="true">
   <div class="mobile-menu-head">
@@ -2047,6 +2064,7 @@
           <li><span aria-hidden="true">✋</span> Touchez un article</li>
           <li><span aria-hidden="true">↗</span> Tirez-le vers vous</li>
           <li class="hover-hint">Cintres : passez d'un article à l'autre</li>
+          <li class="pano-hint"><span aria-hidden="true">↔</span> Glissez la barre</li>
         </ul>
         <p class="fine">Retrait à Huy · Livraison · Retours 14 jours</p>
       </div>
@@ -2054,6 +2072,12 @@
     <div class="swap-nav" id="swapNav" aria-hidden="true">
       <button class="swap-btn swap-prev" id="swapPrev" type="button" aria-label="Article précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button>
       <button class="swap-btn swap-next" id="swapNext" type="button" aria-label="Article suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="pano-bar" id="panoBar" role="group" aria-label="Panorama du magasin : glissez pour vous promener, touchez un point pour sortir un article">
+      <div class="pano-view" id="panoView">
+        <div class="pano-frame" id="panoFrame" aria-hidden="true"></div>
+      </div>
+      <div class="pano-dots" id="panoDots" aria-hidden="true"></div>
     </div>
     <div class="zoom-catcher" id="zoomCatcher" aria-hidden="true"></div>
     <div class="zoom-hud" id="zoomHud" aria-hidden="true">
@@ -2096,9 +2120,6 @@
 </main>
 
 <aside class="piece-hud" id="sheet" aria-hidden="true" aria-label="L'article tiré du portant">
-  <a class="brand-home hud-logo" href="#" aria-label="Clothes by Ana — retour à la vitrine">
-    <img src="assets/logo-badge-blanc.svg" alt="Clothes by Ana">
-  </a>
   <button class="icon-btn hud-close" id="sheetClose" type="button" aria-label="Fermer l'article">×</button>
 
   <!-- le nom, la description et le mot d'Ana : une étiquette de mur, sans carte -->
@@ -2520,6 +2541,10 @@
   var sheetFabricBtn = document.getElementById('sheetFabric');
   var swapPrev = document.getElementById('swapPrev');
   var swapNext = document.getElementById('swapNext');
+  var panoBar = document.getElementById('panoBar');
+  var panoView = document.getElementById('panoView');
+  var panoFrame = document.getElementById('panoFrame');
+  var panoDots = document.getElementById('panoDots');
   var pieceTools = document.getElementById('pieceTools');
   var toolTurn = document.getElementById('toolTurn');
   var toolZoom = document.getElementById('toolZoom');
@@ -2564,6 +2589,8 @@
   var drag = null;
   var pan = null;
   var panAnim = null;
+  var panoPan = null;
+  var panoDotsList = [];
   var coverTimer = null;
   var coverZoomOpen = false;
   var coverZoomHot = null;
@@ -2710,6 +2737,8 @@
     railLists[rlK2].sort(function (a, b) { return a.x - b.x; });
   }
 
+  buildPanoDots();
+
   /* ---------- construire la vue liste ---------- */
   GARMENTS.forEach(function (g) {
     var card = document.createElement('article');
@@ -2764,6 +2793,14 @@
       minOx: minOx, maxOx: maxOx, minOy: minOy, maxOy: maxOy
     };
   }
+  /* v26 : le cadre de la barre panoramique suit la partie visible du magasin */
+  function updatePano() {
+    if (!panoFrame || !view.vw || !view.dw) return;
+    var pw = Math.min(1, view.vw / view.dw);
+    var pl = clamp(-view.ox / view.dw, 0, Math.max(0, 1 - pw));
+    panoFrame.style.left = (pl * 100).toFixed(3) + '%';
+    panoFrame.style.width = (pw * 100).toFixed(3) + '%';
+  }
   function applyView() {
     bg.style.width = view.dw + 'px';
     bg.style.height = view.dh + 'px';
@@ -2777,6 +2814,7 @@
     }
     shop.classList.toggle('can-pan', view.dw > view.vw + 1 || view.dh > view.vh + 1);
     placeItems();
+    updatePano();
   }
   function computeView() {
     stopPanAnim();
@@ -4025,6 +4063,7 @@
           bg.style.left = view.ox.toFixed(1) + 'px';
           if (postsEl) postsEl.style.left = view.ox.toFixed(1) + 'px';
           placeItems();
+          updatePano();
         }
       }
     } else if (e.pointerType !== 'touch') {
@@ -4042,6 +4081,113 @@
   }
   shop.addEventListener('pointerup', endPan);
   shop.addEventListener('pointercancel', endPan);
+
+  /* ---------- v26 : la barre panoramique (téléphone) ---------- */
+  function buildPanoDots() {
+    if (!panoDots) return;
+    panoDots.innerHTML = '';
+    panoDotsList = [];
+    Object.keys(items).forEach(function (id) {
+      var it = items[id];
+      var dot = document.createElement('span');
+      dot.className = 'pano-dot';
+      dot.style.left = (it.x * 100).toFixed(3) + '%';
+      panoDots.appendChild(dot);
+      panoDotsList.push({ x: it.x, slot: id, el: dot });
+    });
+    var md = document.createElement('span');
+    md.className = 'pano-dot is-mannequin';
+    md.style.left = (MANNEQUIN.x * 100).toFixed(3) + '%';
+    panoDots.appendChild(md);
+    panoDotsList.push({ x: MANNEQUIN.x, slot: '__mannequin__', el: md });
+  }
+
+  /* le doigt sur la barre : la vue se centre sur l'endroit touché */
+  function setPanoFromX(clientX) {
+    if (!view.dw || view.minOx >= view.maxOx) return;
+    var r = panoView.getBoundingClientRect();
+    if (!r.width) return;
+    var frac = clamp((clientX - r.left) / r.width, 0, 1);
+    var nextOx = clamp(view.vw * 0.5 - frac * view.dw, view.minOx, view.maxOx);
+    if (Math.abs(nextOx - view.ox) < 0.1) return;
+    view.ox = nextOx;
+    bg.style.left = view.ox.toFixed(1) + 'px';
+    if (postsEl) postsEl.style.left = view.ox.toFixed(1) + 'px';
+    placeItems();
+    updatePano();
+  }
+
+  function panoNearestDot(clientX) {
+    var r = panoView.getBoundingClientRect();
+    if (!r.width) return null;
+    var frac = (clientX - r.left) / r.width;
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < panoDotsList.length; i++) {
+      var d = Math.abs(panoDotsList[i].x - frac) * r.width;
+      if (d < bestD) { bestD = d; best = panoDotsList[i]; }
+    }
+    return bestD <= 12 ? best : null;
+  }
+
+  function panoOpen(slot) {
+    if (slot === '__mannequin__') {
+      openGarment(mannequinOutfit);
+      openSheet();
+      return;
+    }
+    if (!items[slot]) return;
+    if (view.dw && view.minOx < view.maxOx) {
+      view.ox = clamp(view.vw * 0.5 - items[slot].x * view.dw, view.minOx, view.maxOx);
+      applyView();
+    }
+    openGarment(slot);
+    openSheet();
+  }
+
+  function panoDown(e) {
+    if (zoom.open || pulledId) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.stopPropagation();
+    stopPanAnim();
+    panoPan = {
+      pid: e.pointerId, x0: e.clientX, y0: e.clientY,
+      dots: !!(e.target.closest && e.target.closest('.pano-dots')), moved: false
+    };
+    try { panoBar.setPointerCapture(e.pointerId); } catch (err) {}
+    panoBar.classList.add('is-dragging');
+    if (!panoPan.dots) setPanoFromX(e.clientX);
+  }
+  function panoMove(e) {
+    if (!panoPan || e.pointerId !== panoPan.pid) return;
+    e.stopPropagation();
+    var dx = e.clientX - panoPan.x0, dy = e.clientY - panoPan.y0;
+    if (!panoPan.moved && Math.sqrt(dx * dx + dy * dy) > 7) panoPan.moved = true;
+    if (panoPan.moved) setPanoFromX(e.clientX);
+  }
+  function panoUp(e) {
+    if (!panoPan || e.pointerId !== panoPan.pid) return;
+    e.stopPropagation();
+    var pp = panoPan;
+    panoPan = null;
+    panoBar.classList.remove('is-dragging');
+    try { panoBar.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (pp.dots && !pp.moved) {
+      var dot = panoNearestDot(e.clientX);
+      if (dot) panoOpen(dot.slot);
+    }
+  }
+  function panoCancel(e) {
+    if (!panoPan || e.pointerId !== panoPan.pid) return;
+    panoPan = null;
+    panoBar.classList.remove('is-dragging');
+  }
+  if (panoBar) {
+    panoBar.addEventListener('pointerdown', panoDown);
+    panoBar.addEventListener('pointermove', panoMove);
+    panoBar.addEventListener('pointerup', panoUp);
+    panoBar.addEventListener('pointercancel', panoCancel);
+    panoBar.addEventListener('lostpointercapture', panoCancel);
+  }
 
   /* ---------- léger effet de profondeur au passage de la souris ---------- */
   function onShopMove(e) {
