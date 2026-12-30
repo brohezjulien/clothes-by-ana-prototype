@@ -170,6 +170,14 @@
     -webkit-user-drag:none;
   }
   .shop.has-active .shop-bg{filter:brightness(.84) saturate(.9)}
+  /* calque des montants de portants : métal découpé dans la photo, au-dessus des
+     vêtements pour qu'ils passent derrière le cadre (mêmes dimensions que le fond) */
+  .shop-posts{
+    position:absolute;left:0;top:0;max-width:none;pointer-events:none;z-index:38;
+    transition:filter .6s ease;
+    -webkit-user-drag:none;
+  }
+  .shop.has-active .shop-posts{filter:brightness(.84) saturate(.9)}
   /* ---------- circuler dans la boutique : pièces + repères ---------- */
   .shop-nav{
     position:absolute;top:96px;left:50%;z-index:54;
@@ -1298,6 +1306,7 @@
     background:linear-gradient(to bottom, rgba(9,7,5,.78) 0%, rgba(9,7,5,.42) 46%, rgba(9,7,5,0) 100%);
   }
   .shop.has-active .shop-bg{filter:brightness(.42) saturate(.82)}
+  .shop.has-active .shop-posts{filter:brightness(.42) saturate(.82)}
   .shop-nav{top:calc(var(--header-h, 74px) + 14px);gap:10px}
   .room-tabs{
     background:none;border:0;box-shadow:none;backdrop-filter:none;border-radius:0;padding:0;
@@ -1998,6 +2007,7 @@
         </button>
         <div class="rail-cue" id="railCue" aria-hidden="true"></div>
       </div>
+      <img class="shop-posts" id="shopPosts" src="assets/montants-devant-v22.webp?v=22" alt="" aria-hidden="true" draggable="false">
     </div>
     <div class="scene-caption" id="caption">
       <div class="cap-left">
@@ -2432,6 +2442,7 @@
   var shop = document.getElementById('shop');
   var world = document.getElementById('world');
   var bg = document.getElementById('shopBg');
+  var postsEl = document.getElementById('shopPosts');
   var sceneEyebrow = document.getElementById('sceneEyebrow');
   var sceneTitle = document.getElementById('sceneTitle');
   var cover = document.getElementById('cover');
@@ -2725,6 +2736,12 @@
     bg.style.height = view.dh + 'px';
     bg.style.left = view.ox + 'px';
     bg.style.top = view.oy + 'px';
+    if (postsEl) {
+      postsEl.style.width = view.dw + 'px';
+      postsEl.style.height = view.dh + 'px';
+      postsEl.style.left = view.ox + 'px';
+      postsEl.style.top = view.oy + 'px';
+    }
     shop.classList.toggle('can-pan', view.dw > view.vw + 1 || view.dh > view.vh + 1);
     placeItems();
   }
@@ -3881,6 +3898,7 @@
         if (Math.abs(nextOx - view.ox) > 0.1) {
           view.ox = nextOx;
           bg.style.left = view.ox.toFixed(1) + 'px';
+          if (postsEl) postsEl.style.left = view.ox.toFixed(1) + 'px';
           placeItems();
         }
       }
